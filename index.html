@@ -169,14 +169,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
   </div>
   <div id="akun"></div>
-  <div id="kodebox"></div>
+  <div class="row" style="margin:14px 0 4px;gap:8px;justify-content:flex-start">
+  <button class="ghost" onclick="bukaMenu('materi')">📚 Materi SKD</button>
+  <button class="ghost" onclick="bukaMenu('tryout')">📝 Tryout</button>
+</div>
   <div class="sect">Pilih paket latihan</div>
   <div id="notis"></div>
   <div class="paket" id="daftar" style="margin-top:0"></div>
   <div id="riwayat"></div>
 </section>
 
-<section id="quiz" hidden>
+<section id="materi" hidden>
+  <div class="bar"><h2>Materi SKD</h2><button class="ghost" onclick="show('home')">← Kembali</button></div>
+  <div id="materi-list"></div>
+</section>
+<section id="tryout" hidden>
+  <div class="bar"><h2>Tryout</h2><button class="ghost" onclick="show('home')">← Kembali</button></div>
+  <div id="tryout-list"></div>
+</section>
   <div class="bar"><h2 id="jdl"></h2><div class="timer" id="tm">00:00</div></div>
   <div class="nums" id="nums"></div>
   <div class="card">
@@ -229,14 +239,48 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const L="ABCDE";
 const ikon=k=>({TWK:"🏛️",TIU:"🧠",TKP:"🤝",SKD:"🎯"}[String(k).toUpperCase()]||"📘");
 let PAKET=[],P,A,n,sisa,t,kirim=false;
-function show(v){["login","home","quiz","result"].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
+function show(v){["login","home","quiz","result","materi","tryout"].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
+function bukaMenu(v){show(v);if(v==="materi")muatMateri();if(v==="tryout")muatTryout()}
+async function muatMateri(){
+  const d=$("materi-list");d.innerHTML='<p class="mute">Memuat materi…</p>';
+  try{
+    const rows=await api("menu_materi?select=*&order=bagian,urutan");
+    if(!rows.length){d.innerHTML='<p class="mute">Belum ada materi.</p>';return}
+    let h="";
+    ["TWK","TIU","TKP"].forEach(b=>{
+      const items=rows.filter(r=>r.bagian===b);if(!items.length)return;
+      h+='<div class="sect">'+esc(b)+'</div><div class="paket" style="margin-top:0">';
+      items.forEach(r=>{
+        const buka=r.boleh_diakses===true;
+        h+='<details class="pk" style="display:block"><summary style="cursor:pointer;list-style:none"><b>'+esc(r.judul)+'</b>'+(buka?'':' <span class="lencana prem">🔒 Premium</span>')+'</summary>';
+        if(buka){h+='<p class="mute" style="margin-top:8px">'+esc(r.isi||'Materi ini belum memiliki isi teks.')+'</p>';if(r.file_url)h+='<p style="margin-top:8px"><a class="tombol" href="'+esc(r.file_url)+'" target="_blank" rel="noopener">Buka file materi</a></p>'}
+        else{h+='<p class="mute" style="margin-top:8px">Khusus anggota Premium. Hubungi admin untuk membuka akses.</p>'}
+        h+='</details>';
+      });
+      h+='</div>';
+    });
+    d.innerHTML=h;
+  }catch(e){d.innerHTML='<p>Materi gagal dimuat: '+esc(e.message)+'</p>'}
+}
+async function muatTryout(){
+  const d=$("tryout-list");d.innerHTML='<p class="mute">Memuat tryout…</p>';
+  try{
+    const rows=await api("menu_tryout?select=*&order=id");
+    if(!rows.length){d.innerHTML='<p class="mute">Belum ada tryout.</p>';return}
+    d.innerHTML='<div class="paket" style="margin-top:10px">'+rows.map(r=>{
+      const buka=r.boleh_diakses===true;
+      const jadwal=r.mulai?('<p>'+tgl(r.mulai)+(r.selesai?' – '+tgl(r.selesai):'')+'</p>'):'<p class="mute">Jadwal belum ditentukan.</p>';
+      return '<div class="pk"><div class="ico">'+(buka?'📝':'🔒')+'</div><div class="info"><h3>'+esc(r.nama)+'</h3>'+jadwal+(r.sudah_diikuti>0?'<p class="mute">Sudah diikuti</p>':'')+'</div><button class="'+(buka?'':'ghost')+'" '+(buka?'':'disabled')+'>'+(buka?'Detail':'Terkunci')+'</button></div>';
+    }).join('')+'</div>';
+  }catch(e){d.innerHTML='<p>Tryout gagal dimuat: '+esc(e.message)+'</p>'}
+}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 let PAID=false;
 function gambarDaftar(){
   const d=$("daftar");
   if(!PAKET.length){d.innerHTML='<p class="mute">Belum ada paket soal.</p>';return}
   const kartu=(p,i)=>{
-    const prem=p.akses==="berbayar",kunci=prem&&!PAID;
+    const prem=(p.akses==="berbayar")||(p.premium_level!=null),kunci=(p.boleh_diakses===false);
     const lb=prem?'<span class="lencana prem">⭐ Premium</span>':'<span class="lencana">Gratis</span>';
     return `<div class="pk"><div class="ico">${kunci?"🔒":ikon(p.kode)}</div><div class="info"><h3>${esc(p.nama)} ${lb}</h3><p>${p.menit} menit · timer otomatis</p></div><button data-i="${i}" class="${kunci?"ghost":""}">${kunci?"Buka akses":"Mulai"}</button></div>`;
   };
@@ -282,13 +326,14 @@ async function tukarKode(){
 function pesanBerbayar(){
   const pesan="Halo admin KamuJadiAsn, saya ingin membuka akses Premium. Email akun saya: "+(S?S.email:"");
   const wa="https://wa.me/6285758337764?text="+encodeURIComponent(pesan);
-  $("notis").innerHTML='<div class="akun" style="margin-top:0"><b>🔒 Paket Premium</b><p style="margin:6px 0 12px">Paket ini khusus anggota Premium. Pembayaran dilakukan manual lewat WhatsApp admin. Setelah pembayaran dikonfirmasi, Anda menerima kode unik untuk dimasukkan di kotak "Punya kode Premium?" di bagian atas halaman.</p><a class="tombol" href="'+wa+'" target="_blank" rel="noopener noreferrer">Hubungi admin di WhatsApp</a></div>';
+  $("notis").innerHTML='<div class="akun" style="margin-top:0"><b>🔒 Paket terkunci</b>
+</b><p style="margin:6px 0 12px">Paket ini khusus anggota Premium. Pembayaran dilakukan manual lewat WhatsApp admin. Setelah pembayaran dikonfirmasi, Anda menerima kode unik untuk dimasukkan di kotak "Punya kode Premium?" di bagian atas halaman.</p><a class="tombol" href="'+wa+'" target="_blank" rel="noopener noreferrer">Hubungi admin di WhatsApp</a></div>';
   $("notis").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function muat(){
   $("daftar").innerHTML='<p class="mute">Memuat paket soal…</p>';
   try{
-    PAKET=await api("paket?select=*&order=id");
+    PAKET=await api("menu_paket?select=*&order=id");
     gambarDaftar();
   }catch(e){
     $("daftar").innerHTML='<p>Paket soal gagal dimuat. Periksa koneksi lalu coba lagi.</p><p class="mute"></p><button id="retry">Coba lagi</button>';
@@ -300,7 +345,7 @@ $("daftar").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)mulai(+b
 async function mulai(i){
   if(!S){akun("Masuk dulu untuk mengerjakan soal.");scrollTo(0,0);return}
   const p=PAKET[i];
-  if(p.akses==="berbayar"&&!PAID){pesanBerbayar();return}
+  if(p.boleh_diakses===false){pesanBerbayar();return}
   try{
     const soal=await api("soal?paket_id=eq."+p.id+"&select=urutan,pertanyaan,opsi,bagian&order=urutan");
     if(!soal.length){alert("Paket ini belum berisi soal.");return}
