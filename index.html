@@ -457,6 +457,8 @@ function tr(m){
   if(/already registered/i.test(m))return "Email sudah terdaftar. Silakan masuk.";
   if(/at least 6/i.test(m))return "Kata sandi minimal 6 karakter.";
   if(/rate limit/i.test(m))return "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.";
+  if(/different from the old/i.test(m))return "Kata sandi baru harus berbeda dari yang lama.";
+  if(/expired|invalid.*(token|jwt)|jwt/i.test(m))return "Tautan reset sudah tidak berlaku. Minta tautan baru lewat Lupa kata sandi.";
   return m;
 }
 function akun(msg){
@@ -471,6 +473,7 @@ function akun(msg){
       <div class="langit" aria-hidden="true"><span class="awan a1"></span><span class="awan a2"></span><div class="burung">${BURUNG}</div></div>
       <h3 id="jj"></h3><p class="mute" id="sub" style="margin:0"></p>
       <div id="amsg" role="alert"></div>
+<a href="#" id="lupa" style="display:block;text-align:right;margin:4px 0 10px;font-size:15px;color:var(--pencil);font-weight:500">Lupa kata sandi?</a>
       <label class="fld"><span aria-hidden="true">✉️</span><input id="em" type="email" placeholder="Email" autocomplete="email"></label>
       <label class="fld"><span aria-hidden="true">🔒</span><input id="pw" type="password" placeholder="Kata sandi (minimal 6 karakter)"><button type="button" class="eye" id="lihat" aria-label="Tampilkan atau sembunyikan kata sandi">👁</button></label>
       <button type="button" class="big" id="kirimauth"></button>
@@ -487,6 +490,7 @@ function akun(msg){
     $("pw").autocomplete=m==="masuk"?"current-password":"new-password";
     $("alih").innerHTML=m==="masuk"?'Belum punya akun? <a href="#" id="alihlink">Daftar gratis</a>':'Sudah punya akun? <a href="#" id="alihlink">Masuk</a>';
     $("alihlink").onclick=ev=>{ev.preventDefault();set(m==="masuk"?"daftar":"masuk")};
+    if($("lupa"))$("lupa").style.display=(m==="masuk")?"block":"none";
     $("amsg").textContent="";
   };
   const pesan=x=>{$("amsg").textContent=x};
@@ -503,6 +507,19 @@ function akun(msg){
   };
   $("tabmasuk").onclick=()=>set("masuk");$("tabdaftar").onclick=()=>set("daftar");
   $("kirimauth").onclick=go;
+$("lupa").onclick=async(ev)=>{
+  ev.preventDefault();
+  const em=$("em").value.trim();
+  if(!em){$("amsg").textContent="Masukkan email Anda dulu.";return}
+  if(window.__kirimReset)return;
+  window.__kirimReset=true;
+  $("amsg").textContent="Mengirim email reset…";
+  try{
+    await auth("recover",{email:em});
+    $("amsg").textContent="✅ Jika email terdaftar, tautan reset sudah dikirim. Cek kotak masuk atau spam Anda.";
+  }catch(e){$("amsg").textContent="Gagal: "+tr(e.message)}
+  window.__kirimReset=false;
+};
   $("lihat").onclick=()=>{const p=$("pw");p.type=p.type==="password"?"text":"password"};
   ["em","pw"].forEach(i=>$(i).addEventListener("keydown",ev=>{if(ev.key==="Enter")go()}));
   set("masuk");
@@ -515,7 +532,44 @@ async function riwayat(){
     r.innerHTML=h.length?'<div class="sect">Riwayat nilai</div>'+h.map(x=>'<div class="rv"><div class="sans"><b>'+esc(x.paket?x.paket.nama:"Paket")+'</b> · skor '+x.skor+(x.paket&&x.paket.ambang!=null?(x.skor>=x.paket.ambang?' (memenuhi syarat)':' (tidak memenuhi syarat)'):'')+' · '+new Date(x.dibuat).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+'</div></div>').join(""):"";
   }catch(e){r.innerHTML=""}
 }
+function formBaru(token){
+  show("login");
+  $("formlogin").innerHTML=`<div class="akun auth"><div class="abody">
+    <h3>Buat kata sandi baru 🔑</h3><p class="mute" style="margin:0">Masukkan kata sandi baru untuk akun Anda.</p>
+    <div id="amsg" role="alert"></div>
+    <label class="fld"><span aria-hidden="true">🔒</span><input id="pwb" type="password" placeholder="Kata sandi baru (minimal 6 karakter)" autocomplete="new-password"></label>
+    <label class="fld"><span aria-hidden="true">🔒</span><input id="pwb2" type="password" placeholder="Ulangi kata sandi baru" autocomplete="new-password"></label>
+    <button type="button" class="big" id="simpanbaru">Simpan kata sandi</button>
+  </div></div>`;
+  const pesan=x=>{$("amsg").textContent=x};
+  const kirim=async()=>{
+    const p=$("pwb").value,p2=$("pwb2").value;
+    if(p.length<6){pesan("Kata sandi minimal 6 karakter.");return}
+    if(p!==p2){pesan("Kedua kata sandi harus sama.");return}
+    $("simpanbaru").disabled=true;$("simpanbaru").textContent="Menyimpan…";
+    try{
+      const r=await fetch("https://yggfwnbcktbdjjtdegoh.supabase.co/auth/v1/user",{method:"PUT",headers:{apikey:KEY,"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({password:p})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(d.msg||d.error_description||d.message||("Error "+r.status));
+      let masuk=false;
+      try{masuk=terima(await auth("token?grant_type=password",{email:d.email,password:p}))}catch(e){}
+      if(masuk){akun();riwayat()}else{simpan(null);akun("Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.")}
+    }catch(e){pesan(tr(e.message));$("simpanbaru").disabled=false;$("simpanbaru").textContent="Simpan kata sandi"}
+  };
+  $("simpanbaru").onclick=kirim;
+  ["pwb","pwb2"].forEach(i=>$(i).addEventListener("keydown",ev=>{if(ev.key==="Enter")kirim()}));
+}
 async function init(){
+  const H=new URLSearchParams((location.hash||"").slice(1));
+  if(H.get("type")==="recovery"&&H.get("access_token")){
+    const tk=H.get("access_token");
+    try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+    formBaru(tk);return;
+  }
+  if(H.get("error_code")==="otp_expired"||(H.get("error")&&/recovery|otp|expired/i.test(H.get("error_description")||""))){
+    try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+    simpan(null);akun("Tautan reset sudah tidak berlaku. Klik Lupa kata sandi untuk meminta tautan baru.");return;
+  }
   if(S&&S.expires_at<Date.now()/1000+60){
     try{terima(await auth("token?grant_type=refresh_token",{refresh_token:S.refresh_token}))}catch(e){simpan(null)}
   }
