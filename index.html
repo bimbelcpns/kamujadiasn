@@ -471,6 +471,7 @@ function akun(msg){
       <div class="langit" aria-hidden="true"><span class="awan a1"></span><span class="awan a2"></span><div class="burung">${BURUNG}</div></div>
       <h3 id="jj"></h3><p class="mute" id="sub" style="margin:0"></p>
       <div id="amsg" role="alert"></div>
+<a href="#" id="lupa" style="display:block;text-align:right;margin:4px 0 10px;font-size:15px;color:var(--pencil);font-weight:500">Lupa kata sandi?</a>
       <label class="fld"><span aria-hidden="true">✉️</span><input id="em" type="email" placeholder="Email" autocomplete="email"></label>
       <label class="fld"><span aria-hidden="true">🔒</span><input id="pw" type="password" placeholder="Kata sandi (minimal 6 karakter)"><button type="button" class="eye" id="lihat" aria-label="Tampilkan atau sembunyikan kata sandi">👁</button></label>
       <button type="button" class="big" id="kirimauth"></button>
@@ -486,7 +487,9 @@ function akun(msg){
     $("kirimauth").textContent=label();
     $("pw").autocomplete=m==="masuk"?"current-password":"new-password";
     $("alih").innerHTML=m==="masuk"?'Belum punya akun? <a href="#" id="alihlink">Daftar gratis</a>':'Sudah punya akun? <a href="#" id="alihlink">Masuk</a>';
-    $("alihlink").onclick=ev=>{ev.preventDefault();set(m==="masuk"?"daftar":"masuk")};
+    $("alihlink").onclick=ev=>
+if($("lupa")) $("lupa").style.display = (m==="masuk") ? "block" : "none";
+{ev.preventDefault();set(m==="masuk"?"daftar":"masuk")};
     $("amsg").textContent="";
   };
   const pesan=x=>{$("amsg").textContent=x};
@@ -503,6 +506,18 @@ function akun(msg){
   };
   $("tabmasuk").onclick=()=>set("masuk");$("tabdaftar").onclick=()=>set("daftar");
   $("kirimauth").onclick=go;
+$("lupa").onclick=async(ev)=>{
+  ev.preventDefault();
+  const em=$("em").value.trim();
+  if(!em){$("amsg").textContent="Masukkan email Anda dulu.";return}
+  $("amsg").textContent="Mengirim email reset…";
+  $("lupa").disabled=true;
+  try{
+    await auth("recover",{email:em});
+    $("amsg").textContent="✅ Email reset sudah dikirim. Cek kotak masuk/spam Anda.";
+  }catch(e){$("amsg").textContent="Gagal: "+tr(e.message)}
+  $("lupa").disabled=false;
+};
   $("lihat").onclick=()=>{const p=$("pw");p.type=p.type==="password"?"text":"password"};
   ["em","pw"].forEach(i=>$(i).addEventListener("keydown",ev=>{if(ev.key==="Enter")go()}));
   set("masuk");
