@@ -464,7 +464,7 @@ async function selesai(){
   else if(bobot&&RVW.some(x=>!x.poin)){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot){$("rinci").textContent="Penilaian memakai bobot jawaban: setiap soal bernilai 1 sampai 5 poin sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else{const benar=S.filter((x,i)=>A[i]===rv[x.urutan].jawaban).length;$("rinci").textContent=benar+" benar, "+(S.length-benar-kosong)+" salah, "+kosong+" kosong. Setiap soal benar bernilai "+r.poin+" poin."}
-  $("review").innerHTML=AK?kotakPeringkat(r.peringkat)+'<div class="rv"><div class="sans">Kunci jawaban dan pembahasan dibuka setelah Try Out Akbar ditutup (28 Desember 2026, pukul 00.00 WIB). Buka lagi halaman ini setelah itu.</div></div>':S.map((s,i)=>{
+  $("review").innerHTML=AK?kotakPeringkat(r.peringkat)+'<div class="rv"><div class="sans">Kunci jawaban dan pembahasan dibuka setelah Try Out Akbar ditutup (28 Desember 2026, pukul 00.00 WIB, atau 01.00 WITA / 02.00 WIT). Buka lagi halaman ini setelah itu.</div></div>':S.map((s,i)=>{
     const k=rv[s.urutan],p=k.poin;
     if(p){
       const got=A[i]<0?0:p[A[i]],mx=Math.max.apply(null,p),cls=got===mx?"ok":(got<=2?"no":"mid");
@@ -657,7 +657,7 @@ async function muatAkbar(){
 }
 function kotakPeringkat(p){
   if(!p||!p.peringkat)return "";
-  return '<div class="rkb"><div class="mute">Peringkat Anda</div><div class="no">#'+p.peringkat+'</div><div>dari '+p.total+' peserta · skor '+p.skor+'</div><p class="mute" style="margin:8px 0 0">'+(p.final?'Peringkat final.':'Peringkat sementara. Peringkat final ditetapkan setelah Try Out ditutup pukul 23.59 WIB.')+'</p></div>'
+  return '<div class="rkb"><div class="mute">Peringkat Anda</div><div class="no">#'+p.peringkat+'</div><div>dari '+p.total+' peserta · skor '+p.skor+'</div><p class="mute" style="margin:8px 0 0">'+(p.final?'Peringkat final.':'Peringkat sementara. Peringkat final ditetapkan setelah Try Out ditutup pukul 23.59 WIB (00.59 WITA / 01.59 WIT).')+'</p></div>'
    +'<div class="sect">10 besar</div>'+(p.top||[]).map(x=>'<div class="rkt'+(x.saya?' me':'')+'"><span>#'+x.no+' '+esc(x.nama)+(x.saya?' (Anda)':'')+'</span><b>'+x.skor+'</b></div>').join("");
 }
 function hitung(ms){
@@ -670,11 +670,11 @@ function renderAkbar(){
   if(!AKB){if(el.__h!==""){el.innerHTML="";el.__h=""}return}
   const now=Date.now()+OFF,m=tms(AKB.mulai),s=tms(AKB.selesai);
   const tgl=tglWIB(m,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  const info='<p>'+esc(tgl)+' · pukul 00.00 sampai 23.59 WIB · 110 soal (TWK 30, TIU 35, TKP 45) · '+AKB.menit+' menit</p><p>Gratis untuk semua akun, gratis maupun berbayar. Satu kali percobaan, lalu lihat peringkat Anda.</p>';
+  const info='<p>'+esc(tgl)+' · pukul 00.00 sampai 23.59 WIB · 110 soal (TWK 30, TIU 35, TKP 45) · '+AKB.menit+' menit</p><p>Gratis untuk semua akun, gratis maupun berbayar. Satu kali percobaan, lalu lihat peringkat Anda.</p><p><b>Semua jam memakai WIB.</b> Untuk WITA: 01.00 sampai 00.59 (28 Desember). Untuk WIT: 02.00 sampai 01.59 (28 Desember).</p>';
   let h='<div class="ab"><h3>🏆 Try Out Akbar Gratis <span class="lencana">Gratis</span></h3>'+info;
   if(now<m){
     h+='<div class="cd-t" style="margin-top:12px">Dibuka dalam</div>'+hitung(m-now)
-     +'<div class="baris"><button disabled>Dibuka '+esc(tglWIB(m,{day:"numeric",month:"long"}))+' pukul 00.00 WIB</button></div>'
+     +'<div class="baris"><button disabled>Dibuka '+esc(tglWIB(m,{day:"numeric",month:"long"}))+' pukul 00.00 WIB (WITA 01.00, WIT 02.00)</button></div>'
      +(S?'':'<p class="cd-i">Daftar akun gratis dulu agar bisa ikut saat dibuka.</p>');
   }else if(now<=s){
     h+='<div class="cd-t" style="margin-top:12px">Sedang dibuka · ditutup dalam</div>'+hitung(s-now)
@@ -694,9 +694,9 @@ async function mulaiAkbar(){
   if(!AKB){alert("Try Out Akbar belum tersedia.");return}
   if(AKB.sudah_ikut){lihatPeringkat();return}
   const now=Date.now()+OFF,m=tms(AKB.mulai),s=tms(AKB.selesai);
-  if(now<m||now>s){alert("Try Out Akbar hanya dibuka pada 27 Desember 2026 pukul 00.00 sampai 23.59 WIB.");return}
+  if(now<m||now>s){alert("Try Out Akbar hanya dibuka pada 27 Desember 2026 pukul 00.00 sampai 23.59 WIB (WITA 01.00 sampai 00.59, WIT 02.00 sampai 01.59).");return}
   const menit=Math.max(1,Math.min(AKB.menit,Math.floor((s-now)/60000)));
-  if(!confirm("Anda hanya bisa mengerjakan satu kali. Waktu mengerjakan "+menit+" menit"+(menit<AKB.menit?" (dibatasi sampai Try Out ditutup pukul 23.59 WIB)":"")+". Jika halaman dimuat ulang, ujian tetap berjalan. Mulai sekarang?"))return;
+  if(!confirm("Anda hanya bisa mengerjakan satu kali. Waktu mengerjakan "+menit+" menit"+(menit<AKB.menit?" (dibatasi sampai Try Out ditutup pukul 23.59 WIB, atau 00.59 WITA / 01.59 WIT)":"")+". Jika halaman dimuat ulang, ujian tetap berjalan. Mulai sekarang?"))return;
   let soal;
   try{
     soal=await api("soal?paket_id=eq."+AKB.id+"&select=urutan,pertanyaan,opsi,bagian&order=urutan");
