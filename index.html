@@ -151,6 +151,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .hg .hrg{font:700 26px "Bricolage Grotesque",system-ui,sans-serif;color:var(--pencil);margin:4px 0 8px}
 .hg ul{margin:0 0 14px;padding-left:20px}
 .hg li{margin:2px 0;font-size:16px}
+
+.ab{border:2px solid rgba(245,166,35,.65);border-radius:18px;padding:16px 18px;margin:18px 0;background:var(--card);background-image:linear-gradient(135deg,rgba(245,166,35,.14),transparent 62%)}
+.ab h3{margin:0 0 4px;font:700 20px "Bricolage Grotesque",system-ui,sans-serif}
+.ab p{margin:4px 0;font-size:15px;color:var(--mute);line-height:1.45}
+.ab .cd-g{margin:12px 0}
+.ab .baris{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ab .cd-i{margin-top:8px}
+.rkb{background:var(--card);border:2px solid var(--pencil);border-radius:16px;padding:16px;text-align:center;margin:16px 0}
+.rkb .no{font:800 46px "Bricolage Grotesque",system-ui,sans-serif;color:var(--pencil);line-height:1.1}
+.rkt{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:15px;background:var(--card)}
+.rkt.me{background:rgba(245,166,35,.2);font-weight:700}
 </style>
 </head>
 <body>
@@ -189,6 +200,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
   <div class="cd" role="timer" aria-live="off"></div>
   <div id="akun"></div>
+  <div id="akbar"></div>
   <div id="kodebox"></div>
   <div id="harga"></div>
   <div class="sect">Pilih paket latihan</div>
@@ -371,7 +383,7 @@ function pesanBerbayar(nd){
 async function muat(){
   $("daftar").innerHTML='<p class="mute">Memuat paket soal…</p>';
   try{
-    PAKET=await api("paket?select=*&order=id");
+    PAKET=(await api("paket?select=*&order=id")).filter(p=>p.jenis!=="akbar");
     gambarDaftar();
   }catch(e){
     $("daftar").innerHTML='<p>Paket soal gagal dimuat. Periksa koneksi lalu coba lagi.</p><p class="mute"></p><button id="retry">Coba lagi</button>';
@@ -435,11 +447,11 @@ async function selesai(){
   await segarkan();
   const jw={};P.soal.forEach((s,i)=>{jw[s.urutan]=A[i]});
   let r;
-  try{r=await api("rpc/kumpulkan",{method:"POST",body:JSON.stringify({p_paket:P.id,p_jawaban:jw})})}
+  try{r=await api("rpc/"+(P.jenis==="akbar"?"kumpulkan_akbar":"kumpulkan"),{method:"POST",body:JSON.stringify({p_paket:P.id,p_jawaban:jw})})}
   catch(e){kirim=false;alert("Jawaban gagal dikirim: "+e.message+"\nCoba kumpulkan lagi.");return}
   hapusUjian();
-  const S=P.soal,rv={};r.review.forEach(x=>rv[x.urutan]=x);
-  const bobot=r.review.some(x=>x.poin),kosong=A.filter(x=>x<0).length;
+  const AK=!!r.akbar;if(AK)simpanJwbAkbar();const S=P.soal,rv={},RVW=r.review||[];RVW.forEach(x=>rv[x.urutan]=x);
+  const bobot=RVW.some(x=>x.poin),kosong=A.filter(x=>x<0).length;
   $("rjdl").textContent=P.nama;
   $("skor").textContent=r.skor+" / "+r.maks;
   const st=$("status");
@@ -448,10 +460,11 @@ async function selesai(){
   if(bg.length){const lulus=bg.every(k=>r.bagian[k].ambang==null||r.bagian[k].skor>=r.bagian[k].ambang);st.hidden=false;st.className="status "+(lulus?"lulus":"gagal");st.textContent=(lulus?"Memenuhi syarat":"Tidak memenuhi syarat")+" · setiap komponen harus mencapai ambang batasnya"}
   else if(r.ambang!=null){const lulus=r.skor>=r.ambang;st.hidden=false;st.className="status "+(lulus?"lulus":"gagal");st.textContent=(lulus?"Memenuhi syarat":"Tidak memenuhi syarat")+" · ambang batas "+r.ambang+" poin"}
   else{st.hidden=true}
-  if(bobot&&r.review.some(x=>!x.poin)){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
+  if(AK){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
+  else if(bobot&&RVW.some(x=>!x.poin)){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot){$("rinci").textContent="Penilaian memakai bobot jawaban: setiap soal bernilai 1 sampai 5 poin sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else{const benar=S.filter((x,i)=>A[i]===rv[x.urutan].jawaban).length;$("rinci").textContent=benar+" benar, "+(S.length-benar-kosong)+" salah, "+kosong+" kosong. Setiap soal benar bernilai "+r.poin+" poin."}
-  $("review").innerHTML=S.map((s,i)=>{
+  $("review").innerHTML=AK?kotakPeringkat(r.peringkat)+'<div class="rv"><div class="sans">Kunci jawaban dan pembahasan dibuka setelah Try Out Akbar ditutup (28 Desember 2026, pukul 00.00 WIB). Buka lagi halaman ini setelah itu.</div></div>':S.map((s,i)=>{
     const k=rv[s.urutan],p=k.poin;
     if(p){
       const got=A[i]<0?0:p[A[i]],mx=Math.max.apply(null,p),cls=got===mx?"ok":(got<=2?"no":"mid");
@@ -462,6 +475,7 @@ async function selesai(){
   }).join("");
   const rasio=r.maks?r.skor/r.maks:0;
   $("ctatext").textContent=rasio<.8?"Skor "+P.kode+" Anda masih bisa naik. Kelas pembahasan "+P.kode+" membahas soal yang paling sering salah, langkah demi langkah.":"Skor "+P.kode+" Anda sudah bagus. Kelas intensif membantu menjaga konsistensi sampai hari ujian.";
+  $("ulang").hidden=AK;if(AK)muatAkbar();
   show("result");riwayat();
 }
 $("ulang").onclick=()=>mulai(PAKET.findIndex(x=>x.id===P.id));
@@ -478,7 +492,7 @@ function tr(m){
 function akun(msg){
   const a=$("akun");
   statusAkun();
-  if(S){show("home");a.innerHTML='<div class="akun row"><span class="sans">Masuk sebagai <b>'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);akun();riwayat()};return}
+  if(S){show("home");a.innerHTML='<div class="akun row"><span class="sans">Masuk sebagai <b>'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);akun();riwayat();muatAkbar()};return}
   show("login");
   let mode="masuk";
   $("formlogin").innerHTML=`<div class="akun auth">
@@ -516,7 +530,7 @@ function akun(msg){
     $("kirimauth").disabled=true;$("kirimauth").textContent="Memproses…";
     try{
       const d=mode==="masuk"?await auth("token?grant_type=password",{email:email,password:pw}):await auth("signup",{email:email,password:pw});
-      if(terima(d)){akun();riwayat()}else{pesan("Pendaftaran berhasil. Cek email Anda untuk konfirmasi, lalu masuk.");reset()}
+      if(terima(d)){akun();riwayat();muatAkbar()}else{pesan("Pendaftaran berhasil. Cek email Anda untuk konfirmasi, lalu masuk.");reset()}
     }catch(e){pesan(tr(e.message));reset()}
   };
   $("tabmasuk").onclick=()=>set("masuk");$("tabdaftar").onclick=()=>set("daftar");
@@ -587,7 +601,7 @@ async function init(){
   if(S&&S.expires_at<Date.now()/1000+60){
     try{terima(await auth("token?grant_type=refresh_token",{refresh_token:S.refresh_token}))}catch(e){simpan(null)}
   }
-  akun();riwayat();
+  akun();riwayat();muatAkbar();
   await pulihkan();
 }
 const COMMON='<defs><pattern id="batik" width="28" height="30" patternUnits="userSpaceOnUse"><rect width="28" height="30" fill="#2c4fc0"/><path d="M14 0L28 15L14 30L0 15Z" fill="none" stroke="#6f95ea" stroke-width="1.2"/><circle cx="14" cy="2" r="1.4" fill="#cfe0ff"/><circle cx="14" cy="28" r="1.4" fill="#cfe0ff"/><path d="M6 12Q14 25 22 12Q14 19 6 12Z" fill="#e0b64a"/><circle cx="14" cy="10.5" r="4.5" fill="#e0b64a"/><rect x="11" y="14" width="6" height="2" fill="#e0b64a"/></pattern></defs><path d="M8 150C8 114 30 102 60 102C90 102 112 114 112 150Z" fill="url(#batik)"/><path d="M26 108C22 124 20 138 20 150M94 108C98 124 100 138 100 150" fill="none" stroke="#17307f" stroke-width="1.6"/><path d="M60 122L60 150" stroke="#17307f" stroke-width="1.6"/><path d="M42 102L60 124L50 100ZM78 102L60 124L70 100Z" fill="#1f3c96" stroke="#e0b64a" stroke-width="1.2"/><rect x="8" y="144" width="12" height="6" fill="#e0b64a"/><rect x="100" y="144" width="12" height="6" fill="#e0b64a"/>';
@@ -627,6 +641,100 @@ function renderCD(){
   els.forEach(e=>{if(e.__h!==h){e.innerHTML=h;e.__h=h}});
 }
 renderCD();setInterval(renderCD,1000);
+
+// ===== Try Out Akbar Gratis (27 Desember 2026, 00.00-23.59 WIB) =====
+let AKB=null,OFF=0;
+const tms=s=>Date.parse(String(s).replace(/(\.\d{3})\d+/,"$1"));
+const tglWIB=(ms,o)=>new Date(ms).toLocaleDateString("id-ID",Object.assign({timeZone:"Asia/Jakarta"},o));
+function simpanJwbAkbar(){try{localStorage.setItem("kja_akbar_jwb",JSON.stringify({em:S?S.email:"",pid:P.id,A:A}))}catch(e){}}
+async function muatAkbar(){
+  try{
+    const d=await api("rpc/status_akbar",{method:"POST",body:"{}"});
+    AKB=d&&d.id?d:null;
+    if(AKB)OFF=tms(AKB.sekarang)-Date.now();
+  }catch(e){AKB=null}
+  renderAkbar();
+}
+function kotakPeringkat(p){
+  if(!p||!p.peringkat)return "";
+  return '<div class="rkb"><div class="mute">Peringkat Anda</div><div class="no">#'+p.peringkat+'</div><div>dari '+p.total+' peserta · skor '+p.skor+'</div><p class="mute" style="margin:8px 0 0">'+(p.final?'Peringkat final.':'Peringkat sementara. Peringkat final ditetapkan setelah Try Out ditutup pukul 23.59 WIB.')+'</p></div>'
+   +'<div class="sect">10 besar</div>'+(p.top||[]).map(x=>'<div class="rkt'+(x.saya?' me':'')+'"><span>#'+x.no+' '+esc(x.nama)+(x.saya?' (Anda)':'')+'</span><b>'+x.skor+'</b></div>').join("");
+}
+function hitung(ms){
+  const s=Math.max(0,Math.floor(ms/1000)),hari=Math.floor(s/86400),jam=Math.floor(s%86400/3600),mnt=Math.floor(s%3600/60),dtk=s%60;
+  const k=(n,l)=>'<div><b>'+String(n).padStart(2,"0")+'</b><span>'+l+'</span></div>';
+  return '<div class="cd-g">'+k(hari,"hari")+k(jam,"jam")+k(mnt,"menit")+k(dtk,"detik")+'</div>';
+}
+function renderAkbar(){
+  const el=$("akbar");if(!el)return;
+  if(!AKB){if(el.__h!==""){el.innerHTML="";el.__h=""}return}
+  const now=Date.now()+OFF,m=tms(AKB.mulai),s=tms(AKB.selesai);
+  const tgl=tglWIB(m,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const info='<p>'+esc(tgl)+' · pukul 00.00 sampai 23.59 WIB · 110 soal (TWK 30, TIU 35, TKP 45) · '+AKB.menit+' menit</p><p>Gratis untuk semua akun, gratis maupun berbayar. Satu kali percobaan, lalu lihat peringkat Anda.</p>';
+  let h='<div class="ab"><h3>🏆 Try Out Akbar Gratis <span class="lencana">Gratis</span></h3>'+info;
+  if(now<m){
+    h+='<div class="cd-t" style="margin-top:12px">Dibuka dalam</div>'+hitung(m-now)
+     +'<div class="baris"><button disabled>Dibuka '+esc(tglWIB(m,{day:"numeric",month:"long"}))+' pukul 00.00 WIB</button></div>'
+     +(S?'':'<p class="cd-i">Daftar akun gratis dulu agar bisa ikut saat dibuka.</p>');
+  }else if(now<=s){
+    h+='<div class="cd-t" style="margin-top:12px">Sedang dibuka · ditutup dalam</div>'+hitung(s-now)
+     +'<div class="baris">'+(AKB.sudah_ikut?'<button data-a="rank">Lihat peringkat saya</button>':'<button data-a="mulai">Mulai Try Out Akbar</button>')+'</div>'
+     +(AKB.sudah_ikut?'<p class="cd-i">Anda sudah mengikuti Try Out Akbar ini.</p>':(S?'':'<p class="cd-i">Masuk atau daftar akun gratis untuk mulai.</p>'));
+  }else{
+    h+='<p><b>Try Out Akbar sudah ditutup.</b>'+(AKB.peserta?' Terima kasih kepada '+AKB.peserta+' peserta.':'')+'</p>'
+     +(AKB.sudah_ikut?'<div class="baris"><button data-a="rank">Lihat peringkat final</button><button class="ghost" data-a="bahas">Lihat pembahasan</button></div>':'');
+  }
+  h+='</div>';
+  if(el.__h!==h){el.innerHTML=h;el.__h=h}
+}
+$("akbar").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;if(a==="mulai")mulaiAkbar();else if(a==="rank")lihatPeringkat();else if(a==="bahas")lihatPembahasan()};
+async function mulaiAkbar(){
+  if(!S){akun("Masuk dulu untuk mengikuti Try Out Akbar.");scrollTo(0,0);return}
+  await muatAkbar();
+  if(!AKB){alert("Try Out Akbar belum tersedia.");return}
+  if(AKB.sudah_ikut){lihatPeringkat();return}
+  const now=Date.now()+OFF,m=tms(AKB.mulai),s=tms(AKB.selesai);
+  if(now<m||now>s){alert("Try Out Akbar hanya dibuka pada 27 Desember 2026 pukul 00.00 sampai 23.59 WIB.");return}
+  const menit=Math.max(1,Math.min(AKB.menit,Math.floor((s-now)/60000)));
+  if(!confirm("Anda hanya bisa mengerjakan satu kali. Waktu mengerjakan "+menit+" menit"+(menit<AKB.menit?" (dibatasi sampai Try Out ditutup pukul 23.59 WIB)":"")+". Jika halaman dimuat ulang, ujian tetap berjalan. Mulai sekarang?"))return;
+  let soal;
+  try{
+    soal=await api("soal?paket_id=eq."+AKB.id+"&select=urutan,pertanyaan,opsi,bagian&order=urutan");
+    if(!soal.length){alert("Soal Try Out Akbar belum tersedia.");return}
+  }catch(e){alert("Soal gagal dimuat: "+e.message);return}
+  P={id:AKB.id,nama:AKB.nama,menit:AKB.menit,kode:"SKD",jenis:"akbar",soal:soal};
+  A=Array(soal.length).fill(-1);n=0;
+  mulaiUjian(Math.min(Date.now()+P.menit*60000,s-OFF));
+}
+function tampilHasilKhusus(judul,skorTeks,isi){
+  $("rjdl").textContent=judul;$("skor").textContent=skorTeks;
+  $("status").hidden=true;$("rbagian").innerHTML="";$("rinci").textContent="";
+  $("review").innerHTML=isi;$("ulang").hidden=true;show("result");
+}
+async function lihatPeringkat(){
+  if(!AKB)return;
+  try{
+    const r=await api("rpc/peringkat_akbar",{method:"POST",body:JSON.stringify({p_paket:AKB.id})});
+    if(!r||!r.ikut){alert("Anda belum mengikuti Try Out Akbar ini.");return}
+    tampilHasilKhusus(AKB.nama,"Skor "+r.skor,kotakPeringkat(r));
+  }catch(e){alert("Peringkat gagal dimuat: "+e.message)}
+}
+async function lihatPembahasan(){
+  if(!AKB)return;
+  try{
+    const rv=await api("rpc/review_akbar",{method:"POST",body:JSON.stringify({p_paket:AKB.id})});
+    let mine=null;try{const z=JSON.parse(localStorage.getItem("kja_akbar_jwb")||"null");if(z&&z.pid===AKB.id&&S&&z.em===S.email&&Array.isArray(z.A))mine=z.A}catch(e){}
+    const html=rv.map((x,i)=>{
+      const my=mine&&mine.length===rv.length?mine[i]:undefined,p=x.poin;
+      const sayaTeks=my===undefined?"":('<div class="sans">Jawaban Anda: '+(my<0?"kosong":L[my]+". "+esc(x.opsi[my])+(p?" ("+p[my]+" poin)":""))+'</div>');
+      const kunciTeks=p?'Jawaban terbaik: '+L[x.jawaban]+'. '+esc(x.opsi[x.jawaban])+' ('+Math.max.apply(null,p)+' poin)':'Kunci: '+L[x.jawaban]+'. '+esc(x.opsi[x.jawaban]);
+      const cls=my===undefined?"":(p?(my>=0&&p[my]===Math.max.apply(null,p)?"ok":(my>=0&&p[my]>2?"mid":"no")):(my===x.jawaban?"ok":"no"));
+      return '<div class="rv '+cls+'"><div class="sans"><b>'+esc(x.bagian||"")+' · '+(i+1)+'. '+esc(x.pertanyaan)+'</b></div>'+sayaTeks+'<div class="sans">'+kunciTeks+'</div><div>'+esc(x.pembahasan||"")+'</div></div>';
+    }).join("");
+    tampilHasilKhusus("Pembahasan "+AKB.nama,"",html);
+  }catch(e){alert("Pembahasan gagal dimuat: "+e.message)}
+}
+renderAkbar();setInterval(renderAkbar,1000);
 muat();init();
 </script>
 </body>
