@@ -222,6 +222,9 @@ main{background:var(--paper);border-radius:22px;box-shadow:0 12px 40px rgba(2,12
 .tk a{color:inherit;text-decoration:underline;text-transform:none}
 @keyframes tkjalan{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tk-k{animation:none;width:auto}.tk-s[aria-hidden="true"]{display:none}.tk{overflow-x:auto}}
+button.wa{background:#1d9a50;border-color:#1d9a50;color:#fff}
+button.wa:hover{filter:brightness(1.08)}
+.rkb .wa{margin-top:12px}
 </style>
 <meta name="theme-color" content="#17418a">
 </head>
@@ -723,9 +726,11 @@ async function muatAkbar(){
   }catch(e){AKB=null}
   renderAkbar();
 }
+let RKP=null;
 function kotakPeringkat(p){
   if(!p||!p.peringkat)return "";
-  return '<div class="rkb"><div class="mute">Peringkat Anda</div><div class="no">#'+p.peringkat+'</div><div>dari '+p.total+' peserta · skor '+p.skor+'</div><p class="mute" style="margin:8px 0 0">'+(p.final?'Peringkat final.':'Peringkat sementara. Peringkat final ditetapkan setelah Try Out ditutup pukul 23.59 WIB (00.59 WITA / 01.59 WIT).')+'</p></div>'
+  RKP=p;
+  return '<div class="rkb"><div class="mute">Peringkat Anda</div><div class="no">#'+p.peringkat+'</div><div>dari '+p.total+' peserta · skor '+p.skor+'</div><p class="mute" style="margin:8px 0 0">'+(p.final?'Peringkat final.':'Peringkat sementara. Peringkat final ditetapkan setelah Try Out ditutup pukul 23.59 WIB (00.59 WITA / 01.59 WIT).')+'</p><button type="button" class="wa" data-share="1">Bagikan ke WhatsApp</button></div>'
    +'<div class="sect">10 besar</div>'+(p.top||[]).map(x=>'<div class="rkt'+(x.saya?' me':'')+'"><span>#'+x.no+' '+esc(x.nama)+(x.saya?' (Anda)':'')+'</span><b>'+x.skor+'</b></div>').join("");
 }
 function hitung(ms){
@@ -911,6 +916,16 @@ function bangunTicker(){
 }
 let tkRs=0;addEventListener("resize",()=>{clearTimeout(tkRs);tkRs=setTimeout(()=>{if(!$("tk").hidden)bangunTicker()},250)});
 setInterval(()=>{if(!tickerOn())$("tk").hidden=true},60000);
+
+// ===== Bagikan peringkat ke WhatsApp =====
+function teksBagikan(p){
+  const web=/^https?:/i.test(location.origin)?location.origin+"/":"https://kamujadiasn.bimblecpns.workers.dev/";
+  return "Saya peringkat #"+p.peringkat+" dari "+p.total+" peserta"+(p.final?"":" (sementara)")+" di Try Out Akbar Gratis KamuJadiAsn \uD83C\uDFC6 dengan skor "+p.skor+". Ayo coba juga, gratis: "+web;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-share]");if(!b||!RKP)return;
+  window.open("https://wa.me/?text="+encodeURIComponent(teksBagikan(RKP)),"_blank","noopener");
+});
 muat();init();
 </script>
 </body>
