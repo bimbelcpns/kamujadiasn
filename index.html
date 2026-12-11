@@ -310,6 +310,10 @@ button.pl-a:hover{background:rgba(255,255,255,.3)}
 button.lb-x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font:400 30px/1 system-ui,sans-serif;box-shadow:none;z-index:61}
 @media (max-width:520px){.pl{max-width:270px}}
 @media (prefers-reduced-motion:reduce){.pl-t{scroll-behavior:auto}}
+
+.pgj{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;font:600 14px "Bricolage Grotesque",system-ui,sans-serif;color:var(--mute)}
+.pgj span{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.pgj b{color:var(--pencil);font-variant-numeric:tabular-nums}
 </style>
 <meta name="theme-color" content="#17418a">
 </head>
@@ -333,6 +337,7 @@ button.lb-x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px
       <div class="tokoh" data-t="m"></div>
     </div>
   </div>
+  <div data-pengunjung></div>
   <div id="formlogin"></div>
   <div class="cd" role="timer" aria-live="off"></div>
   <div data-instansi></div>
@@ -353,6 +358,7 @@ button.lb-x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px
       <div class="tokoh" data-t="m"></div>
     </div>
   </div>
+  <div data-pengunjung></div>
   <div id="akun"></div>
   <div id="akbar"></div>
   <div class="cd" role="timer" aria-live="off"></div>
@@ -1051,6 +1057,35 @@ document.addEventListener("click",e=>{
   window.__pkRefresh=function(){bangun();ke(0)};
   addEventListener("resize",()=>{if(!document.getElementById("pk").hidden)ke(idx())});
 })();
+
+// ===== Penghitung pengunjung =====
+let PGJ=null,pgjAnim=false;
+async function catatKunjungan(){
+  let ok=true;try{localStorage.setItem("kja_t","1");localStorage.removeItem("kja_t")}catch(e){ok=false}
+  let no=null;if(ok){try{no=parseInt(localStorage.getItem("kja_pengunjung_no"),10)||null}catch(e){}}
+  let tayang=true;try{tayang=!sessionStorage.getItem("kja_tayang")}catch(e){}
+  try{
+    const r=await api("rpc/catat_kunjungan",{method:"POST",body:JSON.stringify({p_baru:ok&&!no,p_tayang:tayang})});
+    if(r&&r.pengunjung!=null){
+      if(ok&&!no){no=r.pengunjung;try{localStorage.setItem("kja_pengunjung_no",String(no))}catch(e){}}
+      try{if(tayang)sessionStorage.setItem("kja_tayang","1")}catch(e){}
+      PGJ={no:ok?no:null,total:r.pengunjung,tayangan:r.tayangan};
+    }
+  }catch(e){}
+  renderPengunjung();
+}
+function renderPengunjung(){
+  const els=document.querySelectorAll("[data-pengunjung]");if(!els.length)return;
+  if(!PGJ){els.forEach(e=>{e.innerHTML=""});return}
+  const f=n=>Number(n).toLocaleString("id-ID");
+  const h='<div class="pgj">'+(PGJ.no?'<span>\uD83D\uDC4B Anda pengunjung ke-<b data-hitung="'+PGJ.no+'">'+f(PGJ.no)+'</b></span>':'<span>\uD83D\uDC41\uFE0F Total pengunjung <b>'+f(PGJ.total)+'</b></span>')+'<span>Dilihat <b>'+f(PGJ.tayangan)+'</b> kali</span></div>';
+  els.forEach(e=>{if(e.__h!==h){e.innerHTML=h;e.__h=h}});
+  if(pgjAnim||!PGJ.no)return;pgjAnim=true;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const bs=document.querySelectorAll("[data-pengunjung] b[data-hitung]"),akhir=PGJ.no,t0=performance.now();
+  (function langkah(t){const k=Math.min(1,(t-t0)/900),v=Math.round(akhir*(1-Math.pow(1-k,3)));bs.forEach(b=>{b.textContent=f(v)});if(k<1)requestAnimationFrame(langkah)})(t0);
+}
+catatKunjungan();
 muat();init();
 </script>
 </body>
