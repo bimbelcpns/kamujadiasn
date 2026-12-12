@@ -31,7 +31,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Source Serif 4",Georgia,serif}
 h1,h2,h3,button,.sans{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:24px 16px 56px}
+main{max-width:940px;margin:0 auto;padding:24px 16px 56px}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:8px 0 8px;font-weight:700}
 h2{font-size:22px;margin:0 0 12px}
 p{margin:0 0 12px}
@@ -216,7 +216,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .lay{display:block}
 .pl{max-width:420px;margin:16px auto 0;padding:0 16px}
 @media (min-width:1100px){
-.lay.pl-on{display:grid;grid-template-columns:320px minmax(0,720px);gap:24px;justify-content:center;align-items:start}
+.lay.pl-on{display:grid;grid-template-columns:340px minmax(0,940px);gap:24px;justify-content:center;align-items:start}
 .lay.pl-on main{margin:24px 0;max-width:none}
 .lay.pl-on .pl{position:sticky;top:54px;max-width:none;margin:24px 0 0;padding:0}
 }
@@ -322,6 +322,24 @@ button.lb-x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px
 .tamu-cta-b{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .tamu-cta-b a{color:var(--pencil);font-weight:600}
 p.tamu-cta-n{margin:10px 0 0;font-size:13px;color:var(--mute)}
+
+@media (min-width:900px){main{padding:28px 32px 64px}}
+#quiz,#result{max-width:820px;margin-left:auto;margin-right:auto}
+@media (min-width:741px){main{width:calc(100% - 32px)}}
+@media (min-width:1100px){.lay.pl-on{padding:0 16px}.lay.pl-on main{width:auto}}
+
+.akun-r{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 19px "Bricolage Grotesque",system-ui,sans-serif}
+.avatar.in{background:#1f7a4d;color:#fff}
+.avatar.tamu{background:#f5a623;color:#10224a;font-size:21px}
+.akun-k{display:block;font:700 12px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.02em;color:var(--mute)}
+.akun-e{overflow-wrap:anywhere}
+.akun-in{background:var(--okbg);border:1.5px solid var(--ok);border-left-width:6px}
+.akun-in .akun-k{color:var(--ok)}
+.akun-tamu{background:rgba(245,166,35,.16);border:1.5px solid #f5a623;border-left-width:6px}
+.akun-tamu .akun-k{color:#a86d00}
+.akun-tamu .lencana{background:#f5a623;color:#10224a;border-color:#f5a623}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .akun-tamu .akun-k{color:#ffcf5a}}
 </style>
 <meta name="theme-color" content="#17418a">
 </head>
@@ -665,10 +683,10 @@ function tr(m){
 function akun(msg,buka){
   const a=$("akun");
   statusAkun();
-  if(S){show("home");a.innerHTML='<div class="akun row"><span class="sans">Masuk sebagai <b>'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);akun();riwayat();muatAkbar()};return}
+  if(S){show("home");a.innerHTML='<div class="akun akun-in row"><div class="akun-r"><span class="avatar in" aria-hidden="true">'+esc(String(S.email||"?").charAt(0).toUpperCase())+'</span><span class="sans"><span class="akun-k">\u2705 Sudah masuk</span><b class="akun-e">'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span></div><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);akun();riwayat();muatAkbar()};return}
   if(!msg&&!buka){
     show("home");
-    a.innerHTML='<div class="akun"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span class="sans">Anda belum masuk <span class="lencana">Tamu</span></span><span style="display:flex;flex-wrap:wrap;gap:8px"><button id="masukdulu">Masuk / Daftar</button><button class="ghost" id="lihatsoal">Lihat paket soal</button></span></div><p class="mute" style="margin:8px 0 0;font-size:15px">Paket gratis bisa langsung dikerjakan. Masuk untuk membuka paket premium, menyimpan riwayat nilai, dan ikut Try Out Akbar.</p></div>';
+    a.innerHTML='<div class="akun akun-tamu"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div class="akun-r"><span class="avatar tamu" aria-hidden="true">\uD83D\uDC64</span><span class="sans"><span class="akun-k">Mode tamu</span><b class="akun-e">Anda belum masuk</b> <span class="lencana">Tamu</span></span></div><span style="display:flex;flex-wrap:wrap;gap:8px"><button id="masukdulu">Masuk / Daftar</button><button class="ghost" id="lihatsoal">Lihat paket soal</button></span></div><p style="margin:10px 0 0;font-size:15px">Paket gratis bisa langsung dikerjakan. <b>Masuk</b> untuk membuka paket premium, menyimpan riwayat nilai, dan ikut Try Out Akbar.</p></div>';
     $("masukdulu").onclick=()=>akun("",true);
     $("lihatsoal").onclick=()=>{$("daftar").scrollIntoView({behavior:"smooth",block:"start"})};
     return;
