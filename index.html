@@ -314,6 +314,14 @@ button.lb-x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px
 .pgj{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;font:600 14px "Bricolage Grotesque",system-ui,sans-serif;color:var(--mute)}
 .pgj span{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
 .pgj b{color:var(--pencil);font-variant-numeric:tabular-nums}
+
+.tamu-cta{background:linear-gradient(135deg,#eaf1fd,var(--card));border:1.5px solid var(--pencil);border-radius:16px;padding:16px 18px;margin:16px 0}
+.tamu-cta-h{font:700 20px "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink)}
+.tamu-cta p{margin:6px 0;font-size:16px}
+.tamu-cta ul{margin:8px 0 12px;padding-left:20px;font-size:15px;line-height:1.55}
+.tamu-cta-b{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.tamu-cta-b a{color:var(--pencil);font-weight:600}
+p.tamu-cta-n{margin:10px 0 0;font-size:13px;color:var(--mute)}
 </style>
 <meta name="theme-color" content="#17418a">
 </head>
@@ -393,7 +401,8 @@ button.lb-x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px
   <div class="status" id="status" hidden></div>
   <div id="rbagian"></div>
   <p class="mute" id="rinci"></p>
-  <div id="review"></div>
+  <div id="tamucta"></div>
+<div id="review"></div>
   <div class="cta">
     <h3 style="margin:0 0 6px">Kelas pembahasan</h3>
     <p class="mute" id="ctatext"></p>
@@ -639,7 +648,7 @@ async function selesai(){
   const rasio=r.maks?r.skor/r.maks:0;
   $("ctatext").textContent=rasio<.8?"Skor "+P.kode+" Anda masih bisa naik. Kelas pembahasan "+P.kode+" membahas soal yang paling sering salah, langkah demi langkah.":"Skor "+P.kode+" Anda sudah bagus. Kelas intensif membantu menjaga konsistensi sampai hari ujian.";
   $("ulang").hidden=AK;if(AK)muatAkbar();
-  if(tamu()&&!AK){$("review").insertAdjacentHTML("afterbegin",'<div class="akun" style="margin-top:0"><b>Nilai ini belum tersimpan</b><p style="margin:6px 0 0">Anda mengerjakan sebagai tamu. <a href="#" id="masukhasil">Masuk atau daftar akun gratis</a> untuk menyimpan riwayat nilai dan ikut Try Out Akbar.</p></div>');const mh=$("masukhasil");if(mh)mh.onclick=ev=>{ev.preventDefault();akun("",true)}}
+  tampilCtaTamu(r,AK);
   show("result");riwayat();
 }
 $("ulang").onclick=()=>mulai(PAKET.findIndex(x=>x.id===P.id));
@@ -723,7 +732,7 @@ $("lupa").onclick=async(ev)=>{
 };
   $("lihat").onclick=()=>{const p=$("pw");p.type=p.type==="password"?"text":"password"};
   ["em","pw"].forEach(i=>$(i).addEventListener("keydown",ev=>{if(ev.key==="Enter")go()}));
-  set("masuk");
+  set(buka==="daftar"?"daftar":"masuk");
   if(msg)pesan(msg);
 }
 async function riwayat(){
@@ -1069,6 +1078,16 @@ document.addEventListener("click",e=>{
 })();
 
 function tamu(){return !S}
+
+function tampilCtaTamu(r,AK){
+  const el=$("tamucta");if(!el)return;
+  if(!tamu()||AK){el.innerHTML="";return}
+  const rasio=r.maks?r.skor/r.maks:0;
+  const kalimat=rasio>=.8?"Hasil yang bagus! Daftar akun gratis agar perkembangan Anda tercatat dan bisa dibandingkan di latihan berikutnya.":rasio>=.5?"Lumayan! Daftar akun gratis untuk menyimpan nilai ini dan melihat apakah skor Anda naik di latihan berikutnya.":"Skor ini masih bisa naik. Daftar akun gratis untuk menyimpan nilai dan memantau kemajuan Anda dari latihan ke latihan.";
+  el.innerHTML='<div class="tamu-cta"><div class="tamu-cta-h">Simpan hasil latihan Anda</div><p>'+kalimat+'</p><ul><li>Simpan riwayat nilai dan lihat perkembangan Anda</li>'+(tickerOn()?'<li>Ikut Try Out Akbar gratis 27 Desember dan lihat peringkat Anda</li>':'')+'<li>Buka paket premium kapan pun Anda siap</li></ul><div class="tamu-cta-b"><button type="button" id="tamuDaftar">Daftar akun gratis</button><a href="#" id="tamuMasuk">Sudah punya akun? Masuk</a></div><p class="tamu-cta-n">Nilai kali ini belum tersimpan karena Anda belum masuk.</p></div>';
+  $("tamuDaftar").onclick=()=>{akun("","daftar");scrollTo(0,0)};
+  $("tamuMasuk").onclick=ev=>{ev.preventDefault();akun("",true);scrollTo(0,0)};
+}
 // ===== Penghitung pengunjung =====
 let PGJ=null,pgjAnim=false;
 async function catatKunjungan(){
