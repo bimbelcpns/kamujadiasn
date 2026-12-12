@@ -473,10 +473,10 @@ async function statusAkun(){
 }
 function renderHarga(){
   const h=$("harga");if(!h)return;
-  if(!S||TK>=3){h.innerHTML="";return}
+  if(TK>=3){h.innerHTML="";return}
   let x='<div class="sect">'+(TK?"Tingkatkan paket Anda":"Pilih paket belajar")+'</div>';
   for(let k=TK+1;k<=3;k++){
-    x+='<div class="hg'+(k===2?" top":"")+'"><h3>'+esc(NAMA_TK[k])+'</h3><div class="hrg">'+HARGA_TK[k]+'</div><ul>'+RINCI_TK[k].map(r=>'<li>'+esc(r)+'</li>').join("")+'</ul><button data-beli="'+k+'">Pesan lewat WhatsApp</button></div>';
+    x+='<div class="hg'+(k===2?" top":"")+'"><h3>'+esc(NAMA_TK[k])+'</h3><div class="hrg">'+HARGA_TK[k]+'</div><ul>'+RINCI_TK[k].map(r=>'<li>'+esc(r)+'</li>').join("")+'</ul><button data-beli="'+k+'">'+(S?'Pesan lewat WhatsApp':'Masuk untuk memesan')+'</button></div>';
   }
   h.innerHTML=x;
 }
@@ -485,7 +485,6 @@ const amanUrl=u=>/^https?:\/\//i.test(String(u||""));
 const kartuKunci=(ik,judul,info,nd)=>'<div class="pk"><div class="ico">🔒</div><div class="info"><h3>'+esc(judul)+'</h3><p>'+esc(info)+'</p></div><button class="ghost" data-buka="'+nd+'">Buka akses</button></div>';
 async function renderFasilitas(){
   const f=$("fasilitas");if(!f)return;
-  if(!S){f.innerHTML="";return}
   let h='<div class="sect">Materi dan bimbingan</div>';
   if(TK<2){
     h+=kartuKunci("📚","Materi tes SKD (TWK, TIU, TKP)","Terbuka di Paket Beneran Jadi ASN dan Paket Beneran Serius Jadi ASN.",2);
@@ -514,7 +513,7 @@ $("fasilitas").onclick=e=>{const b=e.target.closest("button[data-buka]");if(b)pe
 function tgl(d){return new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}
 function renderKode(){
   const k=$("kodebox");if(!k)return;
-  if(!S){k.innerHTML="";return}
+  if(!S){k.innerHTML='<div class="akun" style="margin-top:12px"><b>⭐ Punya kode Premium?</b><p class="mute" style="margin:4px 0 10px">Masuk atau daftar akun gratis dulu, lalu masukkan kode Anda di sini untuk membuka paket yang Anda beli.</p><button id="masukkode">Masuk / Daftar</button></div>';$("masukkode").onclick=()=>akun("",true);return}
   const st=TK?'<div class="akun" style="margin-top:12px"><span class="sans">⭐ '+esc(NAMA_TK[TK])+' aktif'+(BERLAKU?' sampai <b>'+tgl(BERLAKU)+'</b>':'')+'</span></div>':'';
   if(TK>=3){k.innerHTML=st;return}
   k.innerHTML=st+'<div class="akun" style="margin-top:12px"><b>⭐ '+(TK?'Punya kode untuk meningkatkan paket?':'Punya kode Premium?')+'</b><p class="mute" style="margin:4px 0 0">Setelah pembayaran dikonfirmasi admin, Anda menerima kode unik. Masukkan di sini untuk membuka paket yang Anda beli.</p><div class="kode-row"><input id="kode" placeholder="KJA-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="tukar">Aktifkan</button></div><div id="pesankode" role="status"></div></div>';
@@ -537,6 +536,7 @@ async function tukarKode(){
   btn.disabled=false;btn.textContent="Aktifkan";
 }
 function pesanBerbayar(nd){
+  if(!S){akun("Masuk atau daftar akun gratis dulu, lalu pesan paketnya lewat WhatsApp.");scrollTo(0,0);return}
   nd=nd>=1&&nd<=3?nd:1;
   const pesan="Halo admin KamuJadiAsn, saya ingin membeli "+NAMA_TK[nd]+" ("+HARGA_TK[nd]+"). Email akun saya: "+(S?S.email:"");
   const wa="https://wa.me/6285758337764?text="+encodeURIComponent(pesan);
@@ -556,8 +556,8 @@ async function muat(){
 }
 $("daftar").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)mulai(+b.dataset.i)};
 async function mulai(i){
-  if(!S){akun("Masuk dulu untuk mengerjakan soal.");scrollTo(0,0);return}
   const p=PAKET[i];
+  if(!S&&need(p)>0){akun("Masuk atau daftar akun gratis dulu untuk membuka paket premium, lalu pesan paketnya.");scrollTo(0,0);return}
   if(TK<need(p)){pesanBerbayar(need(p));return}
   try{
     const soal=await api("soal?paket_id=eq."+p.id+"&select=urutan,pertanyaan,opsi,bagian&order=urutan");
@@ -579,7 +579,7 @@ function mulaiUjian(end){
 async function pulihkan(){
   let s=null;try{s=JSON.parse(localStorage.getItem("kja_ujian")||"null")}catch(e){}
   if(!s)return;
-  if(!S||s.em!==S.email||!(s.end>0)){hapusUjian();return}
+  if(s.em!==(S?S.email:"")||!(s.end>0)){hapusUjian();return}
   try{
     const ps=await api("paket?id=eq."+s.pid+"&select=*");
     const soal=await api("soal?paket_id=eq."+s.pid+"&select=urutan,pertanyaan,opsi,bagian&order=urutan");
@@ -639,6 +639,7 @@ async function selesai(){
   const rasio=r.maks?r.skor/r.maks:0;
   $("ctatext").textContent=rasio<.8?"Skor "+P.kode+" Anda masih bisa naik. Kelas pembahasan "+P.kode+" membahas soal yang paling sering salah, langkah demi langkah.":"Skor "+P.kode+" Anda sudah bagus. Kelas intensif membantu menjaga konsistensi sampai hari ujian.";
   $("ulang").hidden=AK;if(AK)muatAkbar();
+  if(tamu()&&!AK){$("review").insertAdjacentHTML("afterbegin",'<div class="akun" style="margin-top:0"><b>Nilai ini belum tersimpan</b><p style="margin:6px 0 0">Anda mengerjakan sebagai tamu. <a href="#" id="masukhasil">Masuk atau daftar akun gratis</a> untuk menyimpan riwayat nilai dan ikut Try Out Akbar.</p></div>');const mh=$("masukhasil");if(mh)mh.onclick=ev=>{ev.preventDefault();akun("",true)}}
   show("result");riwayat();
 }
 $("ulang").onclick=()=>mulai(PAKET.findIndex(x=>x.id===P.id));
@@ -652,10 +653,17 @@ function tr(m){
   if(/expired|invalid.*(token|jwt)|jwt/i.test(m))return "Tautan reset sudah tidak berlaku. Minta tautan baru lewat Lupa kata sandi.";
   return m;
 }
-function akun(msg){
+function akun(msg,buka){
   const a=$("akun");
   statusAkun();
   if(S){show("home");a.innerHTML='<div class="akun row"><span class="sans">Masuk sebagai <b>'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);akun();riwayat();muatAkbar()};return}
+  if(!msg&&!buka){
+    show("home");
+    a.innerHTML='<div class="akun"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span class="sans">Anda belum masuk <span class="lencana">Tamu</span></span><span style="display:flex;flex-wrap:wrap;gap:8px"><button id="masukdulu">Masuk / Daftar</button><button class="ghost" id="lihatsoal">Lihat paket soal</button></span></div><p class="mute" style="margin:8px 0 0;font-size:15px">Paket gratis bisa langsung dikerjakan. Masuk untuk membuka paket premium, menyimpan riwayat nilai, dan ikut Try Out Akbar.</p></div>';
+    $("masukdulu").onclick=()=>akun("",true);
+    $("lihatsoal").onclick=()=>{$("daftar").scrollIntoView({behavior:"smooth",block:"start"})};
+    return;
+  }
   show("login");
   let mode="masuk";
   $("formlogin").innerHTML=`<div class="akun auth">
@@ -669,6 +677,7 @@ function akun(msg){
       <label class="fld"><span aria-hidden="true">🔒</span><input id="pw" type="password" placeholder="Kata sandi (minimal 6 karakter)"><button type="button" class="eye" id="lihat" aria-label="Tampilkan atau sembunyikan kata sandi">👁</button></label>
       <button type="button" class="big" id="kirimauth"></button>
       <p class="kecil" id="alih"></p>
+      <p class="kecil"><a href="#" id="kembali">&larr; Lihat soal tanpa masuk</a></p>
     </div></div>`;
   const label=()=>mode==="masuk"?"Masuk sekarang":"Buat akun gratis";
   const set=m=>{
@@ -698,6 +707,7 @@ function akun(msg){
   };
   $("tabmasuk").onclick=()=>set("masuk");$("tabdaftar").onclick=()=>set("daftar");
   $("kirimauth").onclick=go;
+  $("kembali").onclick=ev=>{ev.preventDefault();akun()};
 $("lupa").onclick=async(ev)=>{
   ev.preventDefault();
   const em=$("em").value.trim();
@@ -1058,6 +1068,7 @@ document.addEventListener("click",e=>{
   addEventListener("resize",()=>{if(!document.getElementById("pk").hidden)ke(idx())});
 })();
 
+function tamu(){return !S}
 // ===== Penghitung pengunjung =====
 let PGJ=null,pgjAnim=false;
 async function catatKunjungan(){
