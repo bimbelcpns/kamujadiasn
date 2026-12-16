@@ -534,6 +534,12 @@ html.ujian-aktif img{-webkit-user-drag:none}
 .pp-em .pp-d{display:block;margin-top:1px;font-size:13px;font-weight:600;color:var(--mute)}
 .gasrank{margin:0 0 12px;padding:12px 14px;border-radius:16px;border:2px solid var(--amber);background:rgba(255,184,31,.16);font-weight:600}
 .gasrank b{font:800 18px var(--f-disp)}
+.rv>div:not(.sans){white-space:pre-line}
+.trik{margin:0 0 14px;padding:14px 16px;border-radius:20px;border:2px solid var(--amber);background:linear-gradient(135deg,rgba(255,184,31,.16),var(--card))}
+.trik summary{cursor:pointer;font:700 16px var(--f-disp);list-style-position:inside}
+.trik h4{margin:12px 0 4px;font:800 14px var(--f-ui);color:var(--pencil);letter-spacing:.04em}
+.trik ul{margin:0;padding-left:20px}
+.trik li{margin:3px 0;line-height:1.55}
 #home .tokoh{display:block}
 #home .hrow{display:grid}
 #home .htext{padding:2px 0 8px}
@@ -634,6 +640,7 @@ html.ujian-aktif img{-webkit-user-drag:none}
   <div class="gasrank" id="gasrank" hidden></div>
   <div id="rbagian"></div>
   <p class="mute" id="rinci"></p>
+  <div id="trikcepat"></div>
   <div id="tamucta"></div>
 <div id="review"></div>
   <div class="cta">
@@ -1064,6 +1071,15 @@ async function selesai(){
   if(bg.length){const lulus=bg.every(k=>r.bagian[k].ambang==null||r.bagian[k].skor>=r.bagian[k].ambang);st.hidden=false;st.className="status "+(lulus?"lulus":"gagal");st.textContent=(lulus?"Memenuhi syarat":"Tidak memenuhi syarat")+" · setiap komponen harus mencapai ambang batasnya"}
   else if(r.ambang!=null){const lulus=r.skor>=r.ambang;st.hidden=false;st.className="status "+(lulus?"lulus":"gagal");st.textContent=(lulus?"Memenuhi syarat":"Tidak memenuhi syarat")+" · ambang batas "+r.ambang+" poin"}
   else{st.hidden=true}
+  {
+    const tc=$("trikcepat");
+    const TR={
+      TWK:["Pahami nilai di balik kasus, bukan sekadar menghafal istilah. Pilih tindakan yang menjaga konstitusi, persatuan, keadilan, integritas, dan kepentingan publik.","Soal Pancasila: cocokkan kata kunci. Ketuhanan (sila 1), kemanusiaan (sila 2), persatuan (sila 3), musyawarah (sila 4), keadilan sosial (sila 5).","Soal bahasa: utamakan bentuk baku, kalimat hemat, logis, jelas, dan sesuai konteks resmi."],
+      TIU:["Verbal: pada silogisme jangan menambah asumsi di luar premis. Bedakan 'semua', 'sebagian', dan 'tidak ada'.","Numerik: cari selisih, rasio, atau pola operasi sebelum menghitung. Tulis satuan dan periksa kembali hasil.","Numerik: persentase perubahan = perubahan ÷ nilai awal × 100%. Rata-rata = jumlah data ÷ banyak data.","Figural: amati perubahan bentuk, jumlah, arah, posisi, rotasi, dan pola bergantian secara berurutan."],
+      TKP:["Utamakan pelayanan yang ramah, adil, solutif, transparan, dan sesuai prosedur.","Pilih respons yang menunjukkan integritas, tanggung jawab, kolaborasi, adaptasi, dan perlindungan data.","Hindari respons ekstrem: menyalahkan, membalas emosi, menutupi kesalahan, diskriminatif, atau melanggar kewenangan."]};
+    const ada=urutB.filter(k=>bg.indexOf(k)>=0);
+    tc.innerHTML=(ada.length&&!AK)?'<details class="trik" open><summary>⚡ Trik cepat mengerjakan SKD</summary>'+ada.map(k=>'<h4>'+k+'</h4><ul>'+TR[k].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>').join("")+'<p class="mute" style="margin:6px 0 0">Trik khusus tiap soal ada di bawah pembahasan masing-masing.</p></details>':"";
+  }
   if(AK){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot&&RVW.some(x=>!x.poin)){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot){$("rinci").textContent="Penilaian memakai bobot jawaban: setiap soal bernilai 1 sampai 5 poin sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
