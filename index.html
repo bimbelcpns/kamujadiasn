@@ -570,7 +570,7 @@ html.ujian-aktif img{-webkit-user-drag:none}
 
 <section id="quiz" hidden>
   <div class="bar"><h2 id="jdl"></h2><div class="timer" id="tm">00:00</div></div>
-  <p class="mode-ujian">🔒 Mode ujian: halaman terkunci sampai jawaban dikumpulkan. Jangan berpindah tab atau aplikasi (maksimal 2 peringatan, ke-3 otomatis dikumpulkan).</p>
+  <p class="mode-ujian">🔒 Mode ujian: halaman terkunci sampai Anda menekan Selesai menjawab. Jangan berpindah tab atau aplikasi (maksimal 2 peringatan, ke-3 otomatis dikumpulkan).</p>
   <div class="nums" id="nums"></div>
   <div class="card">
     <div class="q" id="soal"></div>
@@ -580,7 +580,7 @@ html.ujian-aktif img{-webkit-user-drag:none}
     <button class="ghost" id="prev">Sebelumnya</button>
     <button id="next">Berikutnya</button>
   </div>
-  <p style="margin-top:18px"><button class="ghost" id="done">Kumpulkan jawaban</button></p>
+  <p style="margin-top:18px"><button class="ghost" id="done">Selesai menjawab</button></p>
 </section>
 
 <section id="result" hidden>
@@ -691,7 +691,7 @@ const MAKS_PEL=3;
 let PEL=0,KODE="",FS=false,jauhSejak=0,jauhAlasan="",tToast=0,tWm=0;
 const kodeSesi=()=>Math.random().toString(36).slice(2,8).toUpperCase();
 function toast(t){
-  const e=$("peringatan");e.textContent=t||"Tidak bisa keluar saat ujian berlangsung. Tekan Kumpulkan jawaban jika sudah selesai.";
+  const e=$("peringatan");e.textContent=t||"Tidak bisa keluar saat ujian berlangsung. Tekan Selesai menjawab jika sudah selesai.";
   e.hidden=false;clearTimeout(tToast);tToast=setTimeout(()=>{e.hidden=true},3500);
 }
 let aksiKunci=null;
@@ -931,7 +931,7 @@ gambarGasAwal();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rail]");if(!b)return;const t=b.parentElement.querySelector(".rail-t");if(t)t.scrollBy({left:(+b.dataset.rail)*Math.max(200,t.clientWidth*.8),behavior:"smooth"})});
 document.querySelectorAll("[data-gas]").forEach(b=>b.onclick=()=>$("gasbox").scrollIntoView({behavior:"smooth",block:"start"}));
 async function mulai(i){
-  if(ujianJalan()){alert("Anda masih punya ujian yang sedang berjalan. Lanjutkan atau kumpulkan dulu sebelum memulai paket lain.");return}
+  if(ujianJalan()){alert("Anda masih punya ujian yang sedang berjalan. Lanjutkan atau selesaikan dulu sebelum memulai paket lain.");return}
   const p=PAKET[i];
   if(!S&&need(p)>0){akun("Masuk atau daftar akun gratis dulu untuk membuka paket premium, lalu pesan paketnya.");scrollTo(0,0);return}
   if(TK<need(p)){pesanBerbayar(need(p));return}
@@ -983,14 +983,14 @@ $("opsi").onchange=e=>{A[n]=+e.target.value;draw()};
 $("nums").onclick=e=>{const b=e.target.closest("button");if(b){n=+b.dataset.n;draw()}};
 $("prev").onclick=()=>{n--;draw()};
 $("next").onclick=()=>{n++;draw()};
-$("done").onclick=()=>{const k=A.filter(x=>x<0).length;if(!k||confirm(k+" soal belum dijawab. Kumpulkan sekarang?"))selesai()};
+$("done").onclick=()=>{const k=A.filter(x=>x<0).length;if(!k||confirm(k+" soal belum dijawab. Selesai menjawab sekarang?"))selesai()};
 async function selesai(){
   if(kirim)return;kirim=true;clearInterval(t);
   await segarkan();
   const jw={};P.soal.forEach((s,i)=>{jw[s.urutan]=A[i]});
   let r;
   try{r=await api("rpc/"+(P.jenis==="akbar"?"kumpulkan_akbar":"kumpulkan"),{method:"POST",body:JSON.stringify({p_paket:P.id,p_jawaban:jw})})}
-  catch(e){kirim=false;alert("Jawaban gagal dikirim: "+e.message+"\nCoba kumpulkan lagi.");return}
+  catch(e){kirim=false;alert("Jawaban gagal dikirim: "+e.message+"\nCoba tekan Selesai menjawab lagi.");return}
   hapusUjian();
   const AK=!!r.akbar;if(AK)simpanJwbAkbar();const S=P.soal,rv={},RVW=r.review||[];RVW.forEach(x=>rv[x.urutan]=x);
   const bobot=RVW.some(x=>x.poin),kosong=A.filter(x=>x<0).length;
@@ -1252,7 +1252,7 @@ function renderAkbar(){
 }
 $("akbar").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;if(a==="mulai")mulaiAkbar();else if(a==="rank")lihatPeringkat();else if(a==="bahas")lihatPembahasan()};
 async function mulaiAkbar(){
-  if(ujianJalan()){alert("Anda masih punya ujian yang sedang berjalan. Lanjutkan atau kumpulkan dulu sebelum memulai paket lain.");return}
+  if(ujianJalan()){alert("Anda masih punya ujian yang sedang berjalan. Lanjutkan atau selesaikan dulu sebelum memulai paket lain.");return}
   if(!S){akun("Masuk dulu untuk mengikuti Try Out Akbar.");scrollTo(0,0);return}
   await muatAkbar();
   if(!AKB){alert("Try Out Akbar belum tersedia.");return}
