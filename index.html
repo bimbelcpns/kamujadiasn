@@ -1225,13 +1225,13 @@ function simpanJwbAkbar(){try{localStorage.setItem("kja_akbar_jwb",JSON.stringif
 async function muatPapan(){
   const el=$("papan");if(!el)return;
   try{
-    const d=await api("rpc/papan_peringkat",{method:"POST",body:JSON.stringify({p_hari:30})});
+    const d=await api("rpc/papan_peringkat",{method:"POST",body:"{}"});
     el.classList.remove("memuat");
     const medali=["🥇","🥈","🥉"];
-    const baris=(d||[]).map(x=>'<li class="pp'+(x.saya?' me':'')+(x.nomor<=3?' t'+x.nomor:'')+'"><span class="pp-no">'+(medali[x.nomor-1]||x.nomor)+'</span><span class="pp-em" title="'+esc(x.email)+'">'+esc(x.email)+(x.saya?' <small>(Anda)</small>':'')+'</span><span class="pp-sk"><b>'+x.jumlah+'</b> tryout<small>skor terbaik '+x.terbaik+'</small></span></li>').join("");
-    el.innerHTML='<div class="papan-h"><h2 class="sect">🏆 Papan Peringkat</h2><span class="papan-s">10 peserta paling aktif · 30 hari terakhir</span></div>'
-      +(baris?'<ol class="pp-l">'+baris+'</ol>':'<p class="mute" style="margin:0">Belum ada peserta di papan peringkat. Selesaikan satu tryout untuk menjadi yang pertama.</p>')
-      +'<p class="papan-n">Peringkat berdasarkan jumlah tryout yang diselesaikan, lalu rata-rata skor.</p>';
+    const baris=(d||[]).map(x=>{const sk=x.skor!=null?x.skor:x.terbaik;return '<li class="pp'+(x.saya?' me':'')+(x.nomor<=3?' t'+x.nomor:'')+'"><span class="pp-no">'+(medali[x.nomor-1]||x.nomor)+'</span><span class="pp-em" title="'+esc(x.email)+'">'+esc(x.email)+(x.saya?' <small>(Anda)</small>':'')+'</span><span class="pp-sk"><b>'+sk+'</b><small>skor SKD</small></span></li>'}).join("");
+    el.innerHTML='<div class="papan-h"><h2 class="sect">🏆 Papan Peringkat</h2><span class="papan-s">10 skor SKD tertinggi</span></div>'
+      +(baris?'<ol class="pp-l">'+baris+'</ol>':'<p class="mute" style="margin:0">Belum ada skor di papan peringkat. Selesaikan satu simulasi SKD untuk menjadi yang pertama.</p>')
+      +'<p class="papan-n">Peringkat berdasarkan skor simulasi SKD tertinggi. Jika skor sama, yang lebih dulu meraihnya berada di atas.</p>';
   }catch(e){el.classList.remove("memuat");el.innerHTML=""}
 }
 async function muatAkbar(){
