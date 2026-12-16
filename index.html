@@ -492,6 +492,28 @@ html.ujian-aktif,html.ujian-aktif body{-webkit-user-select:none;user-select:none
 html.ujian-aktif .foot,html.ujian-aktif #tk,html.ujian-aktif #navbar,html.ujian-aktif #offline~.foot{display:none!important}
 html.ujian-aktif img{-webkit-user-drag:none}
 @media print{html.ujian-aktif body *{display:none!important}}
+
+/* ---------- PAPAN PERINGKAT ---------- */
+.papan{margin:0 0 22px;padding:18px;border-radius:26px;border:1.5px solid var(--line);background:var(--card)}
+.papan:empty{display:none}
+.papan.memuat{min-height:300px}
+.papan-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 10px}
+.papan-h .sect{margin:0}
+.papan-s{font-size:14px;color:var(--mute)}
+.pp-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pp{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--paper)}
+.pp.t1{border-color:#ffb81f;background:linear-gradient(90deg,rgba(255,184,31,.22),var(--paper))}
+.pp.t2{border-color:#a8b3cf}
+.pp.t3{border-color:#d29a6a}
+.pp.me{outline:2.5px solid var(--pencil);outline-offset:-1px;font-weight:700}
+.pp-no{font:800 15px var(--f-disp);text-align:center}
+.pp-em{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;font-size:15px;font-weight:600}
+.pp-em small{font-weight:600;color:var(--pencil)}
+.pp-sk{text-align:right;line-height:1.25;white-space:nowrap}
+.pp-sk b{font:700 17px var(--f-disp)}
+.pp-sk small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.papan-n{margin:10px 0 0;font-size:13px;color:var(--mute)}
+@media (max-width:520px){.papan{padding:14px}.pp{grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:9px 10px}.pp-em{font-size:14px}.pp-sk b{font-size:15px}.pp-sk small{font-size:11px}}
 #home .tokoh{display:block}
 #home .hrow{display:grid}
 #home .htext{padding:2px 0 8px}
@@ -555,6 +577,7 @@ html.ujian-aktif img{-webkit-user-drag:none}
     </div>
   </div>
   <div id="gasbox"></div>
+  <section id="papan" class="papan memuat" aria-label="Papan peringkat"></section>
   <div data-pengunjung></div>
   <div class="cd" role="timer" aria-live="off"></div>
   <div data-instansi></div>
@@ -623,7 +646,7 @@ function terima(d){if(d.access_token){simpan({access_token:d.access_token,refres
 const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(path,opt){
   opt=opt||{};
-  const baca=!opt.method||opt.method==="GET"||/^rpc\/status_/.test(path);
+  const baca=!opt.method||opt.method==="GET"||/^rpc\/(status_|papan_)/.test(path);
   const maks=baca?3:1;let err;
   for(let k=0;k<maks;k++){
     const ac=baca&&typeof AbortController!=="undefined"?new AbortController():null;
@@ -922,7 +945,7 @@ async function muat(){
   document.body.appendChild(nb);
   const cek=()=>{nb.hidden=navigator.onLine!==false};
   addEventListener("offline",()=>{nb.hidden=false});
-  addEventListener("online",()=>{nb.hidden=true;try{if(!PAKET.length)muat();muatAkbar()}catch(e){}});
+  addEventListener("online",()=>{nb.hidden=true;try{if(!PAKET.length)muat();muatAkbar();muatPapan()}catch(e){}});
   cek();nb.hidden=navigator.onLine!==false;
 })();
 $("daftar").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)mulai(+b.dataset.i)};
@@ -991,7 +1014,7 @@ async function selesai(){
   let r;
   try{r=await api("rpc/"+(P.jenis==="akbar"?"kumpulkan_akbar":"kumpulkan"),{method:"POST",body:JSON.stringify({p_paket:P.id,p_jawaban:jw})})}
   catch(e){kirim=false;alert("Jawaban gagal dikirim: "+e.message+"\nCoba tekan Selesai menjawab lagi.");return}
-  hapusUjian();
+  hapusUjian();muatPapan();
   const AK=!!r.akbar;if(AK)simpanJwbAkbar();const S=P.soal,rv={},RVW=r.review||[];RVW.forEach(x=>rv[x.urutan]=x);
   const bobot=RVW.some(x=>x.poin),kosong=A.filter(x=>x<0).length;
   $("rjdl").textContent=P.nama;
@@ -1035,7 +1058,7 @@ function tr(m){
 function akun(msg,buka){
   const a=$("akun");
   statusAkun();
-  if(S){show("home");a.innerHTML='<div class="akun akun-in row"><div class="akun-r"><span class="avatar in" aria-hidden="true">'+esc(String(S.email||"?").charAt(0).toUpperCase())+'</span><span class="sans"><span class="akun-k">\u2705 Sudah masuk</span><b class="akun-e">'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span></div><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);akun();riwayat();muatAkbar()};return}
+  if(S){show("home");a.innerHTML='<div class="akun akun-in row"><div class="akun-r"><span class="avatar in" aria-hidden="true">'+esc(String(S.email||"?").charAt(0).toUpperCase())+'</span><span class="sans"><span class="akun-k">\u2705 Sudah masuk</span><b class="akun-e">'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span></div><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);akun();riwayat();muatAkbar();muatPapan()};return}
   if(!msg&&!buka){
     show("home");
     a.innerHTML='<div class="akun akun-tamu"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div class="akun-r"><span class="avatar tamu" aria-hidden="true">\uD83D\uDC64</span><span class="sans"><span class="akun-k">Mode tamu</span><b class="akun-e">Anda belum masuk</b> <span class="lencana">Tamu</span></span></div><span style="display:flex;flex-wrap:wrap;gap:8px"><button id="masukdulu">Masuk / Daftar</button><button class="ghost" id="lihatsoal">Lihat paket soal</button></span></div><p style="margin:10px 0 0;font-size:15px">Paket gratis bisa langsung dikerjakan. <b>Masuk</b> untuk membuka paket premium, menyimpan riwayat nilai, dan ikut Try Out Akbar.</p></div>';
@@ -1081,7 +1104,7 @@ function akun(msg,buka){
     $("kirimauth").disabled=true;$("kirimauth").textContent="Memproses…";
     try{
       const d=mode==="masuk"?await auth("token?grant_type=password",{email:email,password:pw}):await auth("signup",{email:email,password:pw});
-      if(terima(d)){akun();riwayat();muatAkbar()}else{pesan("Pendaftaran berhasil. Cek email Anda untuk konfirmasi, lalu masuk.");reset()}
+      if(terima(d)){akun();riwayat();muatAkbar();muatPapan()}else{pesan("Pendaftaran berhasil. Cek email Anda untuk konfirmasi, lalu masuk.");reset()}
     }catch(e){pesan(tr(e.message));reset()}
   };
   $("tabmasuk").onclick=()=>set("masuk");$("tabdaftar").onclick=()=>set("daftar");
@@ -1153,7 +1176,7 @@ async function init(){
   if(S&&S.expires_at<Date.now()/1000+60){
     try{terima(await auth("token?grant_type=refresh_token",{refresh_token:S.refresh_token}))}catch(e){simpan(null)}
   }
-  akun();riwayat();muatAkbar();
+  akun();riwayat();muatAkbar();muatPapan();
   await pulihkan();
 }
 const COMMON='<defs><pattern id="batik" width="28" height="30" patternUnits="userSpaceOnUse"><rect width="28" height="30" fill="#2c4fc0"/><path d="M14 0L28 15L14 30L0 15Z" fill="none" stroke="#6f95ea" stroke-width="1.2"/><circle cx="14" cy="2" r="1.4" fill="#cfe0ff"/><circle cx="14" cy="28" r="1.4" fill="#cfe0ff"/><path d="M6 12Q14 25 22 12Q14 19 6 12Z" fill="#e0b64a"/><circle cx="14" cy="10.5" r="4.5" fill="#e0b64a"/><rect x="11" y="14" width="6" height="2" fill="#e0b64a"/></pattern></defs><path d="M8 150C8 114 30 102 60 102C90 102 112 114 112 150Z" fill="url(#batik)"/><path d="M26 108C22 124 20 138 20 150M94 108C98 124 100 138 100 150" fill="none" stroke="#17307f" stroke-width="1.6"/><path d="M60 122L60 150" stroke="#17307f" stroke-width="1.6"/><path d="M42 102L60 124L50 100ZM78 102L60 124L70 100Z" fill="#1f3c96" stroke="#e0b64a" stroke-width="1.2"/><rect x="8" y="144" width="12" height="6" fill="#e0b64a"/><rect x="100" y="144" width="12" height="6" fill="#e0b64a"/>';
@@ -1199,6 +1222,18 @@ let AKB={provisional:true,id:null,nama:"Try Out Akbar",menit:100,mulai:"2026-12-
 const tms=s=>Date.parse(String(s).replace(/(\.\d{3})\d+/,"$1"));
 const tglWIB=(ms,o)=>new Date(ms).toLocaleDateString("id-ID",Object.assign({timeZone:"Asia/Jakarta"},o));
 function simpanJwbAkbar(){try{localStorage.setItem("kja_akbar_jwb",JSON.stringify({em:S?S.email:"",pid:P.id,A:A}))}catch(e){}}
+async function muatPapan(){
+  const el=$("papan");if(!el)return;
+  try{
+    const d=await api("rpc/papan_peringkat",{method:"POST",body:JSON.stringify({p_hari:30})});
+    el.classList.remove("memuat");
+    const medali=["🥇","🥈","🥉"];
+    const baris=(d||[]).map(x=>'<li class="pp'+(x.saya?' me':'')+(x.nomor<=3?' t'+x.nomor:'')+'"><span class="pp-no">'+(medali[x.nomor-1]||x.nomor)+'</span><span class="pp-em" title="'+esc(x.email)+'">'+esc(x.email)+(x.saya?' <small>(Anda)</small>':'')+'</span><span class="pp-sk"><b>'+x.jumlah+'</b> tryout<small>skor terbaik '+x.terbaik+'</small></span></li>').join("");
+    el.innerHTML='<div class="papan-h"><h2 class="sect">🏆 Papan Peringkat</h2><span class="papan-s">10 peserta paling aktif · 30 hari terakhir</span></div>'
+      +(baris?'<ol class="pp-l">'+baris+'</ol>':'<p class="mute" style="margin:0">Belum ada peserta di papan peringkat. Selesaikan satu tryout untuk menjadi yang pertama.</p>')
+      +'<p class="papan-n">Peringkat berdasarkan jumlah tryout yang diselesaikan, lalu rata-rata skor.</p>';
+  }catch(e){el.classList.remove("memuat");el.innerHTML=""}
+}
 async function muatAkbar(){
   try{
     const d=await api("rpc/status_akbar",{method:"POST",body:"{}"});
