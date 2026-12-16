@@ -848,10 +848,30 @@ const isGas=p=>GAS.some(g=>normNama(g)===normNama(p&&p.nama));
 const need=p=>(isGas(p)||p.akses==="gratis")?0:Math.max(p.tingkat_min||0,1);
 let MEMUAT=true;
 const railH=x=>'<div class="rail"><div class="rail-t" tabindex="0" role="list">'+x+'</div><button type="button" class="rail-b l" data-rail="-1" aria-label="Geser ke kiri">‹</button><button type="button" class="rail-b r" data-rail="1" aria-label="Geser ke kanan">›</button></div>';
+function stateGas(p){
+  const now=Date.now()+OFF,m=p&&p.jadwal_mulai?tms(p.jadwal_mulai):0,e=p&&p.jadwal_selesai?tms(p.jadwal_selesai):0;
+  if(m&&now<m)return"belum";
+  if(e&&now>e)return"tutup";
+  return"buka";
+}
+const jamWIB=ms=>new Date(ms).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit"});
+let SIGGAS="";
+setInterval(()=>{
+  if(MEMUAT)return;
+  const sig=GAS.map(n=>{const p=PAKET.find(x=>normNama(x.nama)===normNama(n));return p?stateGas(p):"-"}).join();
+  if(SIGGAS===""){SIGGAS=sig;return}
+  if(sig!==SIGGAS){SIGGAS=sig;const gb=$("gasbox");if(gb&&VIEW==="home")gb.innerHTML=htmlGas()}
+},1000);
 function htmlGas(){
   const kartuGas=nama=>{
     const i=PAKET.findIndex(p=>normNama(p.nama)===normNama(nama));
-    if(i>=0)return `<div class="pk pkh" role="listitem"><div class="ico">🔥</div><div class="info"><h3><span style="white-space:nowrap">${esc(PAKET[i].nama)}</span></h3><div><span class="lencana">Gratis</span></div><p>${PAKET[i].menit} menit · timer otomatis · tanpa login</p></div><button data-i="${i}">Mulai</button></div>`;
+    if(i>=0){
+      const pk=PAKET[i],sg=stateGas(pk),m=pk.jadwal_mulai?tms(pk.jadwal_mulai):0,e=pk.jadwal_selesai?tms(pk.jadwal_selesai):0;
+      const kepala='<div class="pk pkh" role="listitem"><div class="ico">🔥</div><div class="info"><h3><span style="white-space:nowrap">'+esc(pk.nama)+'</span></h3><div><span class="lencana">Gratis</span></div>';
+      if(sg==="belum")return kepala+'<p>Dibuka '+esc(tglWIB(m,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+' pukul '+jamWIB(m)+' WIB</p></div><button type="button" disabled>Segera dibuka</button></div>';
+      if(sg==="tutup")return kepala+'<p>Sudah ditutup.</p></div><button type="button" disabled>Ditutup</button></div>';
+      return kepala+'<p>'+pk.menit+' menit · timer otomatis · tanpa login'+(e?'<br>Ditutup '+esc(tglWIB(e,{day:"numeric",month:"long"}))+' pukul '+jamWIB(e)+' WIB':'')+'</p></div><button data-i="'+i+'">Mulai</button></div>';
+    }
     const st=MEMUAT?"Memuat…":"Segera hadir";
     return `<div class="pk pkh" role="listitem"><div class="ico">🔥</div><div class="info"><h3><span style="white-space:nowrap">${esc(nama)}</span></h3><div><span class="lencana">Gratis</span></div><p>${st}</p></div><button type="button" disabled>${st}</button></div>`;
   };
@@ -994,6 +1014,11 @@ document.querySelectorAll("[data-gas]").forEach(b=>b.onclick=()=>$("gasbox").scr
 async function mulai(i){
   if(ujianJalan()){alert("Anda masih punya ujian yang sedang berjalan. Lanjutkan atau selesaikan dulu sebelum memulai paket lain.");return}
   const p=PAKET[i];
+  if(isGas(p)){
+    const sg=stateGas(p);
+    if(sg==="belum"){alert("Tryout Gas belum dibuka. Jadwal pembukaan: "+tglWIB(tms(p.jadwal_mulai),{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" pukul "+jamWIB(tms(p.jadwal_mulai))+" WIB.");return}
+    if(sg==="tutup"){alert("Tryout Gas ini sudah ditutup.");return}
+  }
   if(!S&&need(p)>0){akun("Masuk atau daftar akun gratis dulu untuk membuka paket premium, lalu pesan paketnya.");scrollTo(0,0);return}
   if(TK<need(p)){pesanBerbayar(need(p));return}
   let idg=null;
