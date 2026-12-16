@@ -477,19 +477,21 @@ button.pl-d::after{content:"";position:absolute;inset:-14px -7px}
 .navbar button{min-height:44px;padding:8px 18px;border-radius:999px;font:700 15px var(--f-ui);white-space:nowrap}
 .navbar .nb-b{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .navbar .nb-h{background:var(--pencil);color:var(--onpencil);border:1.5px solid var(--pencil)}
-.lanjut{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:20px;border:2px solid var(--amber);background:linear-gradient(135deg,#fff1c7,#fff);color:#0b1a3d;box-shadow:0 18px 36px -14px rgba(7,21,58,.7)}
-.lanjut .mute{color:#566182}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lanjut{background:linear-gradient(135deg,#3a2c05,#121c36);color:#e8edfb}:root:not([data-theme="light"]) .lanjut .mute,:root:not([data-theme="light"]) .lanjut #lanjutsisa{color:#e8edfb}}
-.lanjut b{font-weight:800}
-.lanjut #lanjutsisa{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
-.lanjut button{white-space:nowrap}
-.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(7,21,58,.62)}
-.modal[hidden]{display:none}
-.modal .kotak{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:24px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
-.modal h3{margin:0 0 8px;font:700 18px/1.3 var(--f-disp)}
-.modal p{margin:0 0 16px;color:var(--mute)}
-.modal .kbtn{display:flex;flex-wrap:wrap;gap:10px}
-.modal .kbtn button{flex:1 1 150px}
+.kunci{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:#07153a}
+.kunci[hidden]{display:none}
+.kunci .kotak{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:24px;padding:24px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.kunci h3{margin:0 0 8px;font:700 18px/1.3 var(--f-disp)}
+.kunci p{margin:0 0 16px;color:var(--mute)}
+.kunci button{width:100%}
+#wmk{position:fixed;inset:0;z-index:55;pointer-events:none;background-repeat:repeat}
+html:not(.ujian-aktif) #wmk{display:none}
+#peringatan{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:96;max-width:calc(100% - 28px);background:#07153a;color:#fff;border:1.5px solid var(--amber);padding:10px 16px;border-radius:16px;font:600 14px/1.4 var(--f-ui);text-align:center;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
+#peringatan[hidden]{display:none}
+.mode-ujian{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:rgba(255,184,31,.18);border:1.5px solid rgba(255,184,31,.6);font-size:14px;line-height:1.5}
+html.ujian-aktif,html.ujian-aktif body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.ujian-aktif .foot,html.ujian-aktif #tk,html.ujian-aktif #navbar,html.ujian-aktif #offline~.foot{display:none!important}
+html.ujian-aktif img{-webkit-user-drag:none}
+@media print{html.ujian-aktif body *{display:none!important}}
 #home .tokoh{display:block}
 #home .hrow{display:grid}
 #home .htext{padding:2px 0 8px}
@@ -538,7 +540,6 @@ button.pl-d::after{content:"";position:absolute;inset:-14px -7px}
 
 <section id="home" hidden>
   <div class="topbar"><div id="akun"></div></div>
-  <div id="lanjut"></div>
   <div class="hero">
     <span data-wm></span>
     <div class="hrow">
@@ -569,6 +570,7 @@ button.pl-d::after{content:"";position:absolute;inset:-14px -7px}
 
 <section id="quiz" hidden>
   <div class="bar"><h2 id="jdl"></h2><div class="timer" id="tm">00:00</div></div>
+  <p class="mode-ujian">🔒 Mode ujian: halaman terkunci sampai jawaban dikumpulkan. Jangan berpindah tab atau aplikasi (maksimal 2 peringatan, ke-3 otomatis dikumpulkan).</p>
   <div class="nums" id="nums"></div>
   <div class="card">
     <div class="q" id="soal"></div>
@@ -597,11 +599,9 @@ button.pl-d::after{content:"";position:absolute;inset:-14px -7px}
   <p style="margin-top:20px"><button id="ulang">Coba lagi</button> <button class="ghost" id="home2">Pilih paket lain</button></p>
 </section>
 
-<div class="modal" id="keluarmodal" hidden role="dialog" aria-modal="true" aria-labelledby="kmj">
-  <div class="kotak"><h3 id="kmj">Keluar dari ujian?</h3>
-  <p>Waktu ujian tetap berjalan dan jawaban Anda tersimpan di perangkat ini. Anda bisa melanjutkan dari beranda selama waktu belum habis.</p>
-  <div class="kbtn"><button type="button" id="kmLanjut">Lanjut mengerjakan</button><button type="button" class="ghost" id="kmKeluar">Ke beranda</button></div></div>
-</div>
+<div id="wmk" aria-hidden="true"></div>
+<div class="kunci" id="kunci" hidden role="alertdialog" aria-modal="true" aria-labelledby="kjudul"><div class="kotak"><h3 id="kjudul"></h3><p id="kteks"></p><button type="button" id="kbtn"></button></div></div>
+<div id="peringatan" role="status" aria-live="polite" hidden></div>
 <footer class="foot">
   <p>Created by <b>Ikhsan Alqodrisyah, S.Sos., M.I.Kom</b></p>
   <div class="sosmed">
@@ -655,8 +655,7 @@ try{history.replaceState({kja:"home",d:0},"")}catch(e){}
 function terapkan(v){
   _show(v);VIEW=v;
   const tk=$("tk");document.documentElement.style.setProperty("--tkh",(tk&&!tk.hidden)?"38px":"0px");
-  $("navbar").hidden=(v==="home");
-  renderLanjut();
+  $("navbar").hidden=(v==="home"||(v==="quiz"&&ujianJalan()));
 }
 function show(v){
   const prev=VIEW;
@@ -670,25 +669,15 @@ function show(v){
   }catch(e){}
 }
 function ujianJalan(){return !!(UJIAN&&!kirim&&P)}
-let fokusKm=null;
-function tanyaKeluar(){const m=$("keluarmodal");fokusKm=document.activeElement;m.hidden=false;$("kmLanjut").focus()}
-function tutupKm(){$("keluarmodal").hidden=true;if(fokusKm&&fokusKm.focus)fokusKm.focus()}
-function kembali(){if(VIEW==="quiz"&&ujianJalan()){tanyaKeluar();return}if(DEPTH>0)history.back();else show("home")}
-function keBeranda(){if(VIEW==="quiz"&&ujianJalan()){tanyaKeluar();return}show("home");try{if(S)riwayat()}catch(e){}}
-function renderLanjut(){
-  const el=$("lanjut");if(!el)return;
-  if(!ujianJalan()||VIEW==="quiz"){if(el.__h){el.innerHTML="";el.__h=""}return}
-  const h='<div class="lanjut"><div><b>⏱ Ujian sedang berjalan</b><p class="mute" style="margin:2px 0 0">'+esc(P.nama)+' · sisa <span id="lanjutsisa"></span></p></div><button type="button" id="lanjutbtn">Lanjutkan</button></div>';
-  if(el.__h!==h){el.innerHTML=h;el.__h=h;$("lanjutbtn").onclick=()=>show("quiz")}
-  const ls=$("lanjutsisa");if(ls&&typeof sisa==="number")ls.textContent=fmt(sisa);
-}
-setInterval(()=>{if(VIEW!=="quiz")renderLanjut()},1000);
+function kunciOn(){return ujianJalan()&&VIEW==="quiz"}
+function kembali(){if(kunciOn()){toast();return}if(DEPTH>0)history.back();else show("home")}
+function keBeranda(){if(kunciOn()){toast();return}show("home");try{if(S)riwayat()}catch(e){}}
 addEventListener("popstate",e=>{
   const st=e.state;let v=(st&&st.kja)||"home";
   DEPTH=(st&&st.d)||0;
   if(VIEW==="quiz"&&v!=="quiz"&&ujianJalan()){
     try{DEPTH++;history.pushState({kja:"quiz",d:DEPTH},"")}catch(x){}
-    tanyaKeluar();return;
+    toast();return;
   }
   if(v==="quiz"&&!ujianJalan())v="home";
   if(v===VIEW)return;
@@ -696,10 +685,87 @@ addEventListener("popstate",e=>{
 });
 $("nbBack").onclick=kembali;
 $("nbHome").onclick=keBeranda;
-$("kmLanjut").onclick=tutupKm;
-$("kmKeluar").onclick=()=>{$("keluarmodal").hidden=true;show("home");try{if(S)riwayat()}catch(e){}};
-$("keluarmodal").addEventListener("click",e=>{if(e.target.id==="keluarmodal")tutupKm()});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("keluarmodal").hidden)tutupKm()});
+
+/* ===== MODE UJIAN TERKUNCI ===== */
+const MAKS_PEL=3;
+let PEL=0,KODE="",FS=false,jauhSejak=0,jauhAlasan="",tToast=0,tWm=0;
+const kodeSesi=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+function toast(t){
+  const e=$("peringatan");e.textContent=t||"Tidak bisa keluar saat ujian berlangsung. Tekan Kumpulkan jawaban jika sudah selesai.";
+  e.hidden=false;clearTimeout(tToast);tToast=setTimeout(()=>{e.hidden=true},3500);
+}
+let aksiKunci=null;
+function tampilKunci(judul,teks,tombol,aksi){
+  $("kjudul").textContent=judul;$("kteks").textContent=teks;
+  const b=$("kbtn");b.hidden=!tombol;b.textContent=tombol||"";aksiKunci=aksi||null;
+  $("kunci").hidden=false;if(tombol)try{b.focus()}catch(e){}
+}
+function tutupKunci(){$("kunci").hidden=true;aksiKunci=null}
+$("kbtn").onclick=()=>{const f=aksiKunci;tutupKunci();if(f)f()};
+function xml(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function buatWatermark(){
+  const w=$("wmk");if(!w)return;
+  const d=new Date(),pad=n=>String(n).padStart(2,"0");
+  const teks=(S?S.email:"Tamu")+" · "+KODE+" · "+pad(d.getDate())+"/"+pad(d.getMonth()+1)+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' width='540' height='190'><text x='270' y='98' text-anchor='middle' transform='rotate(-22 270 95)' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#808080' fill-opacity='.22'>"+xml(teks)+"</text></svg>";
+  w.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+function masukLayarPenuh(){
+  try{
+    const el=document.documentElement;
+    if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen({navigationUI:"hide"}).then(()=>{FS=true}).catch(()=>{});
+  }catch(e){}
+}
+function pasangKunci(){
+  document.documentElement.classList.add("ujian-aktif");
+  buatWatermark();clearInterval(tWm);tWm=setInterval(buatWatermark,20000);
+  masukLayarPenuh();
+}
+function lepasKunci(){
+  document.documentElement.classList.remove("ujian-aktif");
+  clearInterval(tWm);FS=false;jauhSejak=0;tutupKunci();
+  const w=$("wmk");if(w)w.style.backgroundImage="";
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  $("navbar").hidden=(VIEW==="home");
+}
+function catat(alasan){
+  if(!kunciOn())return;
+  PEL++;simpanUjian();
+  if(PEL>=MAKS_PEL){
+    tampilKunci("Ujian dihentikan","Batas pelanggaran tercapai ("+alasan+"). Jawaban Anda dikumpulkan otomatis.","",null);
+    setTimeout(()=>{selesai()},700);
+  }else{
+    tampilKunci("Peringatan "+PEL+" dari "+MAKS_PEL,alasan+". Pada pelanggaran ke-"+MAKS_PEL+", jawaban Anda otomatis dikumpulkan.","Lanjutkan ujian",null);
+  }
+}
+function mulaiJauh(a){
+  if(!kunciOn()||jauhSejak)return;
+  jauhSejak=Date.now();jauhAlasan=a;
+  tampilKunci("Ujian dikunci","Kembali ke halaman ujian untuk melanjutkan.","",null);
+}
+function cekKembali(){
+  if(!jauhSejak||document.hidden)return;
+  const a=jauhAlasan;jauhSejak=0;jauhAlasan="";
+  if(kunciOn())catat(a);else tutupKunci();
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)mulaiJauh("Anda berpindah tab atau aplikasi");else cekKembali()});
+addEventListener("blur",()=>{setTimeout(()=>{if(kunciOn()&&!document.hidden&&!document.hasFocus())mulaiJauh("Jendela ujian tidak aktif")},300)});
+addEventListener("focus",()=>setTimeout(cekKembali,50));
+addEventListener("pagehide",()=>{if(kunciOn())simpanUjian()});
+document.addEventListener("fullscreenchange",()=>{
+  if(kunciOn()&&FS&&!document.fullscreenElement)tampilKunci("Layar penuh diperlukan","Ujian dikerjakan dalam layar penuh. Tekan tombol di bawah untuk melanjutkan.","Masuk layar penuh",()=>masukLayarPenuh());
+});
+["copy","cut","paste","contextmenu","dragstart","selectstart"].forEach(ev=>document.addEventListener(ev,e=>{if(kunciOn()){e.preventDefault();if(ev==="copy"||ev==="contextmenu")toast("Menyalin dan menu klik kanan dinonaktifkan saat ujian.")}},true));
+document.addEventListener("keydown",e=>{
+  if(!kunciOn())return;
+  const k=(e.key||"").toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(k==="printscreen"||(e.metaKey&&e.shiftKey)){e.preventDefault();if(!e.repeat)catatSS();return}
+  if(k==="f12"||(c&&["c","x","v","a","p","s","u"].includes(k))||(c&&e.shiftKey&&["i","j","c"].includes(k))){e.preventDefault();toast("Pintasan ini dinonaktifkan saat ujian.")}
+},true);
+let tSS=0;
+function catatSS(){try{navigator.clipboard.writeText(" ").catch(()=>{})}catch(x){}if(Date.now()-tSS<1500)return;tSS=Date.now();catat("Percobaan tangkapan layar")}
+document.addEventListener("keyup",e=>{if(kunciOn()&&e.key==="PrintScreen")catatSS()},true);
+
 function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 let PAID=false,TK=0;
 const NAMA_TK=["Akun gratis","Paket Coba-coba Jadi ASN","Paket Beneran Jadi ASN","Paket Beneran Serius Jadi ASN"];
@@ -878,11 +944,12 @@ async function mulai(i){
   mulaiUjian(Date.now()+P.menit*60000);
 }
 let END=0,UJIAN=false;
-function simpanUjian(){try{if(UJIAN&&P)localStorage.setItem("kja_ujian",JSON.stringify({em:S?S.email:"",pid:P.id,n:n,A:A,end:END}))}catch(e){}}
-function hapusUjian(){UJIAN=false;try{localStorage.removeItem("kja_ujian")}catch(e){}}
-function mulaiUjian(end){
+function simpanUjian(){try{if(UJIAN&&P)localStorage.setItem("kja_ujian",JSON.stringify({em:S?S.email:"",pid:P.id,n:n,A:A,end:END,pel:PEL,kd:KODE}))}catch(e){}}
+function hapusUjian(){UJIAN=false;try{localStorage.removeItem("kja_ujian")}catch(e){}lepasKunci()}
+function mulaiUjian(end,pulih){
   END=end;UJIAN=true;kirim=false;
-  $("jdl").textContent=P.nama;show("quiz");draw();clearInterval(t);
+  if(!pulih){PEL=0;KODE=kodeSesi()}
+  $("jdl").textContent=P.nama;show("quiz");pasangKunci();draw();clearInterval(t);
   const tick=()=>{sisa=Math.max(0,Math.round((END-Date.now())/1000));$("tm").textContent=fmt(sisa);$("tm").classList.toggle("low",sisa<=60);if(sisa<=0){clearInterval(t);selesai()}};
   tick();t=setInterval(tick,1000);
 }
@@ -897,7 +964,9 @@ async function pulihkan(){
     P=Object.assign({},ps[0],{soal:soal});
     A=(Array.isArray(s.A)&&s.A.length===soal.length)?s.A:Array(soal.length).fill(-1);
     n=Math.min(Math.max(+s.n||0,0),soal.length-1);
-    mulaiUjian(s.end);
+    PEL=+s.pel||0;KODE=s.kd||kodeSesi();
+    mulaiUjian(s.end,true);
+    catat("Halaman ujian ditutup atau dimuat ulang");
   }catch(e){}
 }
 async function segarkan(){if(S&&S.expires_at<Date.now()/1000+120){try{terima(await auth("token?grant_type=refresh_token",{refresh_token:S.refresh_token}))}catch(e){}}}
