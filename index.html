@@ -347,6 +347,13 @@ p.tamu-cta-n{margin:10px 0 0;font-size:13px;color:var(--mute)}
 <style id="tema-baru">
 @font-face{font-family:"Unbounded Fallback";src:local("Arial Bold"),local("Arial"),local("Helvetica"),local("Roboto");font-weight:500 800;size-adjust:134%;ascent-override:74%;descent-override:18%;line-gap-override:0%}
 @font-face{font-family:"PJS Fallback";src:local("Arial"),local("Helvetica"),local("Roboto");font-weight:400 800;size-adjust:100%;ascent-override:104%;descent-override:22%;line-gap-override:0%}
+/* nilai cadangan untuk browser lama yang belum mengenal clamp()/min() */
+.hero h1,.htext h1{font-size:28px}
+.hero p{font-size:16px}
+.skor{font-size:52px}
+.pk.pkh{flex:0 0 250px}
+.jwb span{width:28px;height:28px;font-size:12px}
+.pp-sk b{font-size:16px}
 :root{--paper:#f1f4fb;--card:#fff;--ink:#0b1a3d;--mute:#566182;--line:#d9e0f0;--pencil:#2347a8;--onpencil:#fff;--navy:#07153a;--amber:#ffb81f;--f-disp:"Unbounded","Unbounded Fallback","Plus Jakarta Sans","PJS Fallback",system-ui,sans-serif;--f-ui:"Plus Jakarta Sans","PJS Fallback","Segoe UI",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0a1226;--card:#121c36;--ink:#e8edfb;--mute:#9aa7c7;--line:#25315a;--pencil:#8eb1ff;--onpencil:#07153a}}
 :root[data-theme="dark"]{--paper:#0a1226;--card:#121c36;--ink:#e8edfb;--mute:#9aa7c7;--line:#25315a;--pencil:#8eb1ff;--onpencil:#07153a}
@@ -711,14 +718,16 @@ const KEY="sb_publishable_K7HYvJSlp6Bee6bdZPNnPA_s9rqlOCo";
 let S=null;
 try{S=JSON.parse(localStorage.getItem("kja")||"null")}catch(e){}
 function simpan(x){S=x;try{x?localStorage.setItem("kja",JSON.stringify(x)):localStorage.removeItem("kja")}catch(e){}}
-function hdr(){const h={apikey:KEY,"Content-Type":"application/json"};if(S)h.Authorization="Bearer "+S.access_token;return h}
+function hdr(){const h={apikey:KEY,"Content-Type":"application/json"};if(S&&S.expires_at>Date.now()/1000)h.Authorization="Bearer "+S.access_token;return h}
 let TOKP=null;
-function pastikanToken(){
-  if(!TOKP)TOKP=(async()=>{
-    if(S&&S.expires_at<Date.now()/1000+60){
-      try{terima(await auth("token?grant_type=refresh_token",{refresh_token:S.refresh_token}))}
-      catch(e){if(navigator.onLine!==false&&!(e instanceof TypeError))simpan(null)}
-    }
+function pastikanToken(paksa){
+  if(TOKP)return TOKP;
+  if(!S)return Promise.resolve();
+  if(!paksa&&S.expires_at>=Date.now()/1000+60)return Promise.resolve();
+  const rt=S.refresh_token;
+  TOKP=(async()=>{
+    try{terima(await auth("token?grant_type=refresh_token",{refresh_token:rt}))}
+    catch(e){if(navigator.onLine!==false&&!(e instanceof TypeError)&&S&&S.refresh_token===rt)simpan(null)}
   })().then(()=>{TOKP=null});
   return TOKP;
 }
@@ -730,12 +739,13 @@ async function api(path,opt){
   const baca=!opt.method||opt.method==="GET"||/^rpc\/(status_|papan_)/.test(path);
   const maks=baca?3:1;let err,ulang401=false;
   for(let k=0;k<maks;k++){
+    const dipakai=S?S.access_token:null;
     const ac=baca&&typeof AbortController!=="undefined"?new AbortController():null;
     const to=ac?setTimeout(()=>ac.abort(),12000+k*8000):0;
     try{
       const r=await fetch(BASE+path,Object.assign({headers:hdr()},opt,ac?{signal:ac.signal}:{}));
       clearTimeout(to);
-      if(!r.ok&&r.status===401&&S&&!ulang401){ulang401=true;S.expires_at=0;TOKP=null;await pastikanToken();k--;continue}
+      if(!r.ok&&r.status===401&&S&&!ulang401){ulang401=true;if(S.access_token===dipakai)await pastikanToken(true);else await (TOKP||Promise.resolve());k--;continue}
       if(!r.ok){const e=new Error(r.status+" "+await r.text());e.status=r.status;if(baca&&r.status>=500&&k<maks-1){err=e;await tunggu(700*(k+1));continue}throw e}
       return await r.json();
     }catch(e){
