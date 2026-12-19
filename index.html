@@ -647,6 +647,51 @@ html.ujian-aktif img{-webkit-user-drag:none}
 .pem h4{margin:0 0 4px;font:800 13px var(--f-ui);letter-spacing:.04em;color:var(--pencil);text-transform:uppercase}
 .pem p{margin:0;white-space:pre-line;line-height:1.6}
 .pem .trk{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:rgba(255,184,31,.22);border:1.5px solid rgba(255,184,31,.7);line-height:1.55}
+
+/* ---------- KARTU TRY OUT AKBAR ---------- */
+#akbar .ab{position:relative;overflow:hidden;color:#fff;border:1.5px solid rgba(255,184,31,.55);border-radius:26px;padding:20px 18px 14px;margin:0 0 14px;
+  background:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.4px) 0 0/20px 20px,linear-gradient(160deg,#06122f 0%,#0d2766 58%,#1a43a6 100%);
+  box-shadow:0 26px 50px -26px rgba(255,184,31,.45),0 10px 30px -18px rgba(6,18,47,.9)}
+#akbar .ab-glow{position:absolute;right:-70px;top:-80px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,184,31,.55),transparent 68%);pointer-events:none}
+#akbar .ab>*{position:relative}
+#akbar .ab-top{display:flex;align-items:center;gap:12px}
+#akbar .ab-trofi{flex:0 0 auto;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:28px;background:linear-gradient(145deg,#ffd466,#ffb81f);box-shadow:0 10px 22px -8px rgba(255,184,31,.8)}
+#akbar .ab-jdl{min-width:0;flex:1}
+#akbar .ab-eyebrow{display:block;font:700 11px var(--f-ui);letter-spacing:.09em;text-transform:uppercase;color:#ffd466}
+#akbar .ab h3{margin:2px 0 0;font:800 23px/1.15 var(--f-disp);letter-spacing:-.02em;color:#fff}
+#akbar .ab-gratis{flex:0 0 auto;align-self:flex-start;padding:4px 10px;border-radius:999px;font:800 11.5px var(--f-ui);letter-spacing:.06em;background:#e11d48;color:#fff;box-shadow:0 8px 16px -8px rgba(225,29,72,.9);transform:rotate(4deg)}
+#akbar .ab-st{display:inline-flex;align-items:center;gap:8px;margin:14px 0 10px;padding:5px 12px;border-radius:999px;font:800 12px var(--f-ui);letter-spacing:.07em;text-transform:uppercase;border:1.5px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.08)}
+#akbar .ab-st i{width:9px;height:9px;border-radius:50%;background:#ffb81f}
+#akbar .ab-on .ab-st{border-color:rgba(74,222,128,.7);background:rgba(34,197,94,.16)}
+#akbar .ab-on .ab-st i{background:#4ade80;animation:abDenyut 1.6s ease-in-out infinite}
+#akbar .ab-off .ab-st i{background:#94a3b8}
+@keyframes abDenyut{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+#akbar .ab-chips{display:flex;flex-wrap:wrap;gap:7px}
+#akbar .ab-chips span{padding:5px 11px;border-radius:999px;font:600 12.5px var(--f-ui);color:#e6eeff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+#akbar .ab-sub{margin:12px 0 0;font-size:14px;line-height:1.55;color:#c7d6ff}
+#akbar .ab-cdw{margin:16px 0 4px;padding:14px 12px 12px;border-radius:20px;background:rgba(3,10,30,.45);border:1px solid rgba(255,255,255,.14)}
+#akbar .ab .cd-t{margin:0 0 10px;text-align:center;font:700 12px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:#ffd466}
+#akbar .ab .cd-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+#akbar .ab .cd-g div{width:auto;padding:10px 2px 8px;text-align:center;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+#akbar .ab .cd-g b{font:800 27px/1.1 var(--f-disp);letter-spacing:-.03em;color:#ffcf4d;text-shadow:0 2px 12px rgba(255,184,31,.5)}
+#akbar .ab .cd-g span{display:block;margin-top:3px;font:600 11.5px var(--f-ui);letter-spacing:.04em;color:#b9c9f5}
+#akbar .ab .baris{margin-top:14px;display:block}
+#akbar .ab .baris button{width:100%;min-height:54px;margin:0 0 8px;padding:12px 18px;border-radius:999px;font:800 16px var(--f-ui);background:linear-gradient(180deg,#ffd466,#ffb81f);border:0;color:#07153a;box-shadow:0 14px 28px -10px rgba(255,184,31,.8);transition:transform .15s,box-shadow .15s}
+#akbar .ab .baris button:hover{transform:translateY(-2px)}
+#akbar .ab-on .baris button:not(.ghost):not(:disabled){animation:abSorot 2.2s ease-in-out infinite}
+@keyframes abSorot{0%,100%{box-shadow:0 14px 28px -10px rgba(255,184,31,.8)}50%{box-shadow:0 14px 34px -4px rgba(255,184,31,1)}}
+#akbar .ab .baris button:disabled{background:rgba(255,255,255,.1);color:#d5e0ff;border:1.5px dashed rgba(255,255,255,.4);box-shadow:none;opacity:1;cursor:not-allowed}
+#akbar .ab .baris button.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6);box-shadow:none}
+#akbar .ab .cd-i{margin:2px 0 0;text-align:center;font-size:13px;color:#c7d6ff}
+#akbar .ab-tutup{margin:14px 0 0;padding:14px;border-radius:18px;text-align:center;background:rgba(3,10,30,.45);border:1px solid rgba(255,255,255,.14)}
+#akbar .ab-tutup b{display:block;font:700 16px var(--f-disp)}
+#akbar .ab-tutup span{display:block;margin-top:4px;color:#c7d6ff;font-size:14px}
+#akbar .ab-d{margin:6px 0 0}
+#akbar .ab-d summary{color:#ffd466;font-weight:700;font-size:13.5px;padding:8px 0}
+#akbar .ab-d p{color:#c7d6ff;font-size:13.5px;margin:0 0 8px}
+#akbar .ab-d b{color:#fff}
+@media (max-width:380px){#akbar .ab{padding:18px 14px 12px}#akbar .ab h3{font-size:21px}#akbar .ab .cd-g b{font-size:23px}}
+@media (prefers-reduced-motion:reduce){#akbar .ab-on .ab-st i,#akbar .ab-on .baris button{animation:none}}
 #home .tokoh{display:block}
 #home .hrow{display:grid}
 #home .htext{padding:2px 0 8px}
@@ -1715,25 +1760,29 @@ function renderAkbar(){
   const el=$("akbar");if(!el)return;
   if(!AKB){if(el.__h!==""){el.innerHTML="";el.__h=""}return}
   const now=Date.now()+OFF,m=tms(AKB.mulai),s=tms(AKB.selesai);
-  const tgl=tglWIB(m,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  const info='<p>'+esc(tgl)+' · 00.00 sampai 23.59 WIB</p><p>110 soal (TWK 30, TIU 35, TKP 45) · '+AKB.menit+' menit · gratis untuk semua akun, satu kali percobaan.</p>'
-   +'<details class="ab-d"><summary>Zona waktu WITA dan WIT</summary><p><b>Semua jam memakai WIB.</b> Untuk WITA: 01.00 sampai 00.59 (28 Desember). Untuk WIT: 02.00 sampai 01.59 (28 Desember).</p></details>';
-  let h='<div class="ab"><h3>🏆 Try Out Akbar Gratis <span class="lencana">Gratis</span></h3>'+info,tgt=null;
-  if(now<m){
+  const tglP=tglWIB(m,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const fase=now<m?"soon":(now<=s?"on":"off");
+  const stLabel={soon:"Segera dibuka",on:"Sedang dibuka",off:"Sudah ditutup"}[fase];
+  let h='<div class="ab ab-'+fase+'"><span class="ab-glow" aria-hidden="true"></span>'
+    +'<div class="ab-top"><span class="ab-trofi" aria-hidden="true">🏆</span><div class="ab-jdl"><span class="ab-eyebrow">Event spesial</span><h3>Try Out Akbar</h3></div><span class="ab-gratis">GRATIS</span></div>'
+    +'<div class="ab-st"><i></i>'+stLabel+'</div>'
+    +'<div class="ab-chips"><span>📅 '+esc(tglP)+'</span><span>🕛 00.00–23.59 WIB</span><span>📝 110 soal</span><span>⏱ '+AKB.menit+' menit</span></div>'
+    +'<p class="ab-sub">TWK 30 · TIU 35 · TKP 45. Gratis untuk semua akun, satu kali percobaan, lalu lihat peringkat Anda.</p>',tgt=null;
+  if(fase==="soon"){
     tgt=m-now;
-    h+='<div class="cd-t" style="margin-top:12px">Dibuka dalam</div>'+hitung(0)
-     +'<div class="baris"><button disabled>Dibuka '+esc(tglWIB(m,{day:"numeric",month:"long"}))+' pukul 00.00 WIB</button></div>'
+    h+='<div class="ab-cdw"><div class="cd-t">Dibuka dalam</div>'+hitung(0)+'</div>'
+     +'<div class="baris"><button disabled>🔒 Dibuka '+esc(tglWIB(m,{day:"numeric",month:"long"}))+' · 00.00 WIB</button></div>'
      +(S?'':'<p class="cd-i">Daftar akun gratis dulu agar bisa ikut saat dibuka.</p>');
-  }else if(now<=s){
+  }else if(fase==="on"){
     tgt=s-now;
-    h+='<div class="cd-t" style="margin-top:12px">Sedang dibuka · ditutup dalam</div>'+hitung(0)
-     +'<div class="baris">'+(AKB.provisional?'<button disabled>Memuat…</button>':(AKB.sudah_ikut?'<button data-a="rank">Lihat peringkat saya</button>':'<button data-a="mulai">Mulai Try Out Akbar</button>'))+'</div>'
+    h+='<div class="ab-cdw"><div class="cd-t">Ditutup dalam</div>'+hitung(0)+'</div>'
+     +'<div class="baris">'+(AKB.provisional?'<button disabled>Memuat…</button>':(AKB.sudah_ikut?'<button data-a="rank">🏅 Lihat peringkat saya</button>':'<button data-a="mulai">🚀 Mulai Try Out Akbar</button>'))+'</div>'
      +(AKB.provisional?'':(AKB.sudah_ikut?'<p class="cd-i">Anda sudah mengikuti Try Out Akbar ini.</p>':(S?'':'<p class="cd-i">Masuk atau daftar akun gratis untuk mulai.</p>')));
   }else{
-    h+='<p><b>Try Out Akbar sudah ditutup.</b>'+(AKB.peserta?' Terima kasih kepada '+AKB.peserta+' peserta.':'')+'</p>'
-     +(AKB.sudah_ikut?'<div class="baris"><button data-a="rank">Lihat peringkat final</button><button class="ghost" data-a="bahas">Lihat pembahasan</button></div>':'');
+    h+='<div class="ab-tutup"><b>Try Out Akbar sudah ditutup.</b>'+(AKB.peserta?'<span>Terima kasih kepada '+AKB.peserta+' peserta.</span>':'')+'</div>'
+     +(AKB.sudah_ikut?'<div class="baris"><button data-a="rank">🏅 Lihat peringkat final</button><button class="ghost" data-a="bahas">📖 Lihat pembahasan</button></div>':'');
   }
-  h+='</div>';
+  h+='<details class="ab-d"><summary>Zona waktu WITA dan WIT</summary><p><b>Semua jam memakai WIB.</b> Untuk WITA: 01.00 sampai 00.59 (28 Desember). Untuk WIT: 02.00 sampai 01.59 (28 Desember).</p></details></div>';
   if(el.__h!==h){el.innerHTML=h;el.__h=h}
   if(tgt!==null)isiHitung(el,tgt);
 }
