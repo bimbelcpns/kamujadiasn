@@ -610,6 +610,43 @@ html.ujian-aktif img{-webkit-user-drag:none}
 .adm-s{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--line);white-space:nowrap}
 .adm-s.ok{background:rgba(26,160,90,.18);color:var(--ok)}
 .adm-s.on{background:rgba(255,184,31,.35);color:#7a4b00}
+
+/* ---------- MENU PEMBAHASAN ---------- */
+.aksi-bahas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:14px 16px;border-radius:20px;border:2px solid var(--pencil);background:linear-gradient(135deg,rgba(35,71,168,.10),var(--card))}
+.aksi-bahas .mute{flex:1 1 200px;font-size:14px}
+.bl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:20px;border:2px solid var(--pencil);background:linear-gradient(135deg,rgba(35,71,168,.10),var(--card))}
+.bl button{white-space:nowrap}
+.bsum{margin:0 0 12px;font-size:15px}
+.bsum b{font:800 20px var(--f-disp)}
+#bBag,#bFil{flex-wrap:wrap;overflow:visible}
+#bBag .tab,#bFil .tab{padding:6px 10px}
+.nomor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:0 0 14px}
+.nb{min-height:40px;padding:0;border-radius:12px;font:700 14px var(--f-ui);border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.nb.ok{background:rgba(26,160,90,.18);border-color:var(--ok);color:var(--ok)}
+.nb.no{background:rgba(214,40,57,.14);border-color:var(--bad);color:var(--bad)}
+.nb.ko{background:var(--paper);color:var(--mute)}
+.bh{scroll-margin-top:74px;margin:0 0 14px;padding:14px 16px;border-radius:20px;border:1.5px solid var(--line);border-left-width:6px;background:var(--card)}
+.bh.ok{border-left-color:var(--ok)}.bh.no{border-left-color:var(--bad)}.bh.ko{border-left-color:var(--mute)}
+.bh header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.bh .no{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border-radius:10px;background:var(--pencil);color:var(--onpencil);font:800 14px var(--f-disp)}
+.bh .bg{padding:2px 10px;border-radius:999px;background:var(--line);font:700 12px var(--f-ui)}
+.bh .st{margin-left:auto;font-weight:800;font-size:14px}
+.bh.ok .st{color:var(--ok)}.bh.no .st{color:var(--bad)}.bh.ko .st{color:var(--mute)}
+.bq{font-weight:600;line-height:1.6;margin:0 0 10px;white-space:pre-line}
+.op{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.op li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper)}
+.op li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px}
+.op li.k{border-color:var(--ok);background:rgba(26,160,90,.12)}
+.op li.a.no{border-color:var(--bad);background:rgba(214,40,57,.10)}
+.op li small{color:var(--mute);font-weight:600}
+.op li .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.op li .t{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--line);white-space:nowrap}
+.op li .t.kk{background:var(--ok);color:#fff}
+.op li.a:not(.k) .t:not(.kk){background:var(--bad);color:#fff}
+.pem{padding:10px 12px;border-radius:14px;background:rgba(35,71,168,.08)}
+.pem h4{margin:0 0 4px;font:800 13px var(--f-ui);letter-spacing:.04em;color:var(--pencil);text-transform:uppercase}
+.pem p{margin:0;white-space:pre-line;line-height:1.6}
+.pem .trk{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:rgba(255,184,31,.22);border:1.5px solid rgba(255,184,31,.7);line-height:1.55}
 #home .tokoh{display:block}
 #home .hrow{display:grid}
 #home .htext{padding:2px 0 8px}
@@ -675,7 +712,8 @@ html.ujian-aktif img{-webkit-user-drag:none}
 </section>
 
 <section id="home" hidden>
-    <div id="gasbox"></div>
+    <div id="bahasLast"></div>
+  <div id="gasbox"></div>
   <section id="papangas" class="papan gas memuat" aria-label="Papan peringkat Tryout Gas"></section>
   <section id="papan" class="papan memuat" aria-label="Papan peringkat"></section>
   <div data-pengunjung></div>
@@ -718,6 +756,16 @@ html.ujian-aktif img{-webkit-user-drag:none}
   <div id="admBody"></div>
   <p class="papan-n">Data ringkasan dan pengerjaan diperbarui otomatis tiap 30 detik. Pencatatan dimulai sejak SQL admin dipasang.</p>
 </section>
+<section id="bahas" hidden>
+  <div class="brand" id="bjdl"></div>
+  <p class="bsum" id="bsum"></p>
+  <div class="tabs" id="bBag"></div>
+  <div class="tabs" id="bFil"></div>
+  <div class="nomor-grid" id="bGrid" aria-label="Nomor soal"></div>
+  <div id="bList"></div>
+  <p style="text-align:center"><button type="button" class="ghost" id="bMore" hidden></button></p>
+  <p class="papan-n">Untuk soal TKP, "benar" berarti memilih jawaban dengan poin tertinggi (5). Pembahasan tersimpan di perangkat ini sampai Anda mengerjakan tryout berikutnya.</p>
+</section>
 <section id="result" hidden>
   <div class="brand" id="rjdl"></div>
   <div class="skor" id="skor"></div>
@@ -725,6 +773,7 @@ html.ujian-aktif img{-webkit-user-drag:none}
   <div class="gasrank" id="gasrank" hidden></div>
   <div id="rbagian"></div>
   <p class="mute" id="rinci"></p>
+  <div class="aksi-bahas" id="aksiBahas" hidden><button type="button" id="btnBahas">📖 Lihat pembahasan lengkap</button><span class="mute">Jawaban Anda, kunci, pembahasan, dan trik cepat untuk setiap soal.</span></div>
   <div id="trikcepat"></div>
   <div id="tamucta"></div>
 <div id="review"></div>
@@ -810,11 +859,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const L="ABCDE";
 const ikon=k=>({TWK:"🏛️",TIU:"🧠",TKP:"🤝",SKD:"🎯"}[String(k).toUpperCase()]||"📘");
 let PAKET=[],P,A,n,sisa,t,kirim=false;
-function _show(v){["login","home","quiz","result","admin"].forEach(x=>$(x).hidden=x!==v);$("heroLogin").hidden=v!=="login";$("heroHome").hidden=v!=="home";const pk=v==="login"||v==="home";$("pk").hidden=!pk;$("lay").classList.toggle("pl-on",pk);if(window.__bintang)window.__bintang(v!=="quiz");if(pk&&window.__pkRefresh)window.__pkRefresh();const tk=$("tk"),tkOn=pk&&tickerOn(),was=tk.hidden;tk.hidden=!tkOn;if(tkOn&&was)bangunTicker();scrollTo(0,0)}
+function _show(v){["login","home","quiz","result","admin","bahas"].forEach(x=>$(x).hidden=x!==v);$("heroLogin").hidden=v!=="login";$("heroHome").hidden=v!=="home";const pk=v==="login"||v==="home";$("pk").hidden=!pk;$("lay").classList.toggle("pl-on",pk);if(window.__bintang)window.__bintang(v!=="quiz");if(pk&&window.__pkRefresh)window.__pkRefresh();const tk=$("tk"),tkOn=pk&&tickerOn(),was=tk.hidden;tk.hidden=!tkOn;if(tkOn&&was)bangunTicker();scrollTo(0,0)}
 let VIEW="home",DEPTH=0;
 try{history.replaceState({kja:"home",d:0},"")}catch(e){}
 function terapkan(v){
   if(v==="admin"&&!ADMIN)v="home";
+  if(v==="bahas"&&!BAHAS)v="home";
   _show(v);VIEW=v;
   const tk=$("tk");document.documentElement.style.setProperty("--tkh",(tk&&!tk.hidden)?"38px":"0px");
   $("navbar").hidden=(v==="home"||(v==="quiz"&&ujianJalan()));
@@ -1213,7 +1263,12 @@ async function selesai(){
   else if(bobot&&RVW.some(x=>!x.poin)){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot){$("rinci").textContent="Penilaian memakai bobot jawaban: setiap soal bernilai 1 sampai 5 poin sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else{const benar=S.filter((x,i)=>A[i]===rv[x.urutan].jawaban).length;$("rinci").textContent=benar+" benar, "+(S.length-benar-kosong)+" salah, "+kosong+" kosong. Setiap soal benar bernilai "+r.poin+" poin."}
-  $("review").innerHTML=AK?kotakPeringkat(r.peringkat)+'<div class="rv"><div class="sans">Kunci jawaban dan pembahasan dibuka setelah Try Out Akbar ditutup (28 Desember 2026, pukul 00.00 WIB, atau 01.00 WITA / 02.00 WIT). Buka lagi halaman ini setelah itu.</div></div>':S.map((s,i)=>{
+  if(!AK&&RVW.length){
+    BAHAS={nama:P.nama,kode:P.kode,skor:r.skor,maks:r.maks,waktu:Date.now(),items:S.map((s,i)=>{const k=rv[s.urutan]||{};return{no:i+1,bg:s.bagian||"",q:s.pertanyaan,op:s.opsi,a:A[i],k:k.jawaban,p:k.poin||null,pem:k.pembahasan||""}})};
+    try{localStorage.setItem("kja_bahas",JSON.stringify(BAHAS))}catch(e){}
+  }else if(!AK){BAHAS=null;try{localStorage.removeItem("kja_bahas")}catch(e){}}
+  $("aksiBahas").hidden=!BAHAS||AK;renderBahasTerakhir();
+  $("review").innerHTML=AK?kotakPeringkat(r.peringkat)+'<div class="rv"><div class="sans">Kunci jawaban dan pembahasan dibuka setelah Try Out Akbar ditutup (28 Desember 2026, pukul 00.00 WIB, atau 01.00 WITA / 02.00 WIT). Buka lagi halaman ini setelah itu.</div></div>':(BAHAS?[]:S).map((s,i)=>{
     const k=rv[s.urutan],p=k.poin;
     if(p){
       const got=A[i]<0?0:p[A[i]],mx=Math.max.apply(null,p),cls=got===mx?"ok":(got<=2?"no":"mid");
@@ -1571,6 +1626,66 @@ async function muatAdmin(diam){
 }
 $("admTabs").onclick=e=>{const b=e.target.closest("[data-adm]");if(b){TABADM=b.dataset.adm;muatAdmin()}};
 setInterval(()=>{if(VIEW==="admin"&&(TABADM==="ringkasan"||TABADM==="pengerjaan"))muatAdmin(true)},30000);
+
+/* ===== MENU PEMBAHASAN ===== */
+let BAHAS=null,BF="",BS="",BN=15;
+try{const x=JSON.parse(localStorage.getItem("kja_bahas")||"null");if(x&&Array.isArray(x.items)&&x.items.length)BAHAS=x}catch(e){}
+function stBahas(it){
+  if(it.a<0)return"ko";
+  if(it.p){return it.p[it.a]===Math.max.apply(null,it.p)?"ok":"no"}
+  return it.a===it.k?"ok":"no";
+}
+function kartuBahas(it){
+  const st=stBahas(it),Lh="ABCDE",mx=it.p?Math.max.apply(null,it.p):null,got=(it.p&&it.a>=0)?it.p[it.a]:null;
+  const lab=it.p?(it.a<0?"– Kosong · 0 poin":(st==="ok"?"✓ Terbaik · ":"✗ ")+got+" dari "+mx+" poin"):(st==="ok"?"✓ Benar":st==="no"?"✗ Salah":"– Kosong");
+  const ops=it.op.map((o,j)=>{
+    const isK=j===it.k,isA=j===it.a;
+    return '<li class="'+(isK?"k ":"")+(isA?(isK?"a ok":"a no"):"")+'"><b>'+Lh[j]+'</b><span class="ot">'+esc(o)+(it.p?' <small>('+it.p[j]+' poin)</small>':'')
+      +((isA||isK)?'<span class="tg">'+(isA?'<em class="t">Jawaban Anda</em>':'')+(isK?'<em class="t kk">'+(it.p?"Terbaik":"Kunci")+'</em>':'')+'</span>':'')+'</span></li>';
+  }).join("");
+  const pp=String(it.pem||"").split("\n⚡ Trik cepat:");
+  return '<article class="bh '+st+'" id="bh-'+it.no+'"><header><span class="no">'+it.no+'</span>'+(it.bg?'<span class="bg">'+esc(it.bg)+'</span>':'')+'<span class="st">'+lab+'</span></header>'
+    +'<div class="bq">'+esc(it.q)+'</div><ol class="op">'+ops+'</ol>'
+    +'<div class="pem"><h4>Pembahasan</h4><p>'+esc((pp[0]||"").trim()||"Belum ada pembahasan untuk soal ini.")+'</p>'+(pp[1]?'<div class="trk">⚡ <b>Trik cepat:</b> '+esc(pp[1].trim())+'</div>':'')+'</div></article>';
+}
+function itemsBahas(){return BAHAS.items.filter(it=>(!BF||it.bg===BF)&&(!BS||stBahas(it)===BS))}
+function renderBahas(){
+  if(!BAHAS)return;
+  const B=BAHAS,urut=["TWK","TIU","TKP"];
+  $("bjdl").textContent=B.nama;
+  $("bsum").innerHTML="Skor Anda <b>"+B.skor+" / "+B.maks+"</b> · "+new Date(B.waktu).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+" WIB";
+  const bgs=[...new Set(B.items.map(i=>i.bg).filter(Boolean))].sort((a,b)=>urut.indexOf(a)-urut.indexOf(b));
+  $("bBag").innerHTML=bgs.length>1?["",...bgs].map(x=>'<button type="button" class="tab'+(x===BF?" on":"")+'" data-bf="'+esc(x)+'">'+esc(x||"Semua bagian")+'</button>').join(""):"";
+  const base=B.items.filter(it=>!BF||it.bg===BF),c={ok:0,no:0,ko:0};
+  base.forEach(it=>c[stBahas(it)]++);
+  $("bFil").innerHTML=[["","Semua ("+base.length+")"],["ok","Benar ("+c.ok+")"],["no","Salah ("+c.no+")"],["ko","Kosong ("+c.ko+")"]]
+    .map(x=>'<button type="button" class="tab'+(x[0]===BS?" on":"")+'" data-bs="'+x[0]+'">'+x[1]+'</button>').join("");
+  $("bGrid").innerHTML=base.map(it=>'<button type="button" class="nb '+stBahas(it)+'" data-no="'+it.no+'" aria-label="Soal '+it.no+'">'+it.no+'</button>').join("");
+  const L=itemsBahas();
+  $("bList").innerHTML=L.length?L.slice(0,BN).map(kartuBahas).join(""):'<p class="mute">Tidak ada soal pada filter ini.</p>';
+  $("bMore").hidden=L.length<=BN;$("bMore").textContent="Tampilkan "+Math.min(15,L.length-BN)+" soal lagi";
+}
+function bukaBahas(){if(!BAHAS)return;BF="";BS="";BN=15;show("bahas");renderBahas()}
+function renderBahasTerakhir(){
+  const el=$("bahasLast");if(!el)return;
+  if(!BAHAS){el.innerHTML="";return}
+  el.innerHTML='<div class="bl"><div><b>📖 Pembahasan terakhir Anda</b><p class="mute" style="margin:2px 0 0">'+esc(BAHAS.nama)+' · skor '+BAHAS.skor+' / '+BAHAS.maks+' · '+new Date(BAHAS.waktu).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short"})+'</p></div><button type="button" id="btnBahasLast">Buka</button></div>';
+  $("btnBahasLast").onclick=bukaBahas;
+}
+$("btnBahas").onclick=bukaBahas;
+$("bBag").onclick=e=>{const b=e.target.closest("[data-bf]");if(b){BF=b.dataset.bf;BS="";BN=15;renderBahas()}};
+$("bFil").onclick=e=>{const b=e.target.closest("[data-bs]");if(b){BS=b.dataset.bs;BN=15;renderBahas()}};
+$("bMore").onclick=()=>{BN+=15;renderBahas()};
+$("bGrid").onclick=e=>{
+  const b=e.target.closest("[data-no]");if(!b)return;
+  const no=+b.dataset.no;
+  if(BS){const it=BAHAS.items.find(x=>x.no===no);if(it&&stBahas(it)!==BS)BS=""}
+  const L=itemsBahas(),idx=L.findIndex(x=>x.no===no);
+  if(idx>=BN)BN=idx+1;
+  renderBahas();
+  const t=document.getElementById("bh-"+no);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+};
+renderBahasTerakhir();
 async function muatAkbar(){
   try{
     const d=await api("rpc/status_akbar",{method:"POST",body:"{}"});
