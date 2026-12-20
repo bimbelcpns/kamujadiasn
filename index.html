@@ -692,6 +692,21 @@ html.ujian-aktif img{-webkit-user-drag:none}
 #akbar .ab-d b{color:#fff}
 @media (max-width:380px){#akbar .ab{padding:18px 14px 12px}#akbar .ab h3{font-size:21px}#akbar .ab .cd-g b{font-size:23px}}
 @media (prefers-reduced-motion:reduce){#akbar .ab-on .ab-st i,#akbar .ab-on .baris button{animation:none}}
+
+/* ---------- TOMBOL GRUP WHATSAPP (melayang di bawah) ---------- */
+.wa{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:inline-flex;align-items:center;gap:10px;padding:7px 20px 7px 7px;border-radius:999px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.92);box-shadow:0 16px 30px -10px rgba(21,128,61,.9),0 4px 10px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s;animation:waDenyut 2.8s ease-in-out infinite}
+.wa:hover{transform:translateY(-2px) scale(1.03)}
+.wa:active{transform:scale(.97)}
+.wa .wa-i{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#fff}
+.wa svg{width:26px;height:26px;fill:#25D366}
+.wa .wa-t{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.wa .wa-t small{font:600 11.5px var(--f-ui);letter-spacing:.02em;color:#dcfce7}
+.wa .wa-t b{font:800 16px var(--f-ui);letter-spacing:-.01em}
+@keyframes waDenyut{0%,100%{box-shadow:0 16px 30px -10px rgba(21,128,61,.9),0 4px 10px rgba(0,0,0,.25),0 0 0 0 rgba(37,211,102,.55)}60%{box-shadow:0 16px 30px -10px rgba(21,128,61,.9),0 4px 10px rgba(0,0,0,.25),0 0 0 12px rgba(37,211,102,0)}}
+html.ujian-aktif .wa{display:none!important}
+.foot{padding-bottom:96px}
+@media print{.wa{display:none!important}}
+@media (prefers-reduced-motion:reduce){.wa{animation:none}.wa:hover{transform:none}}
 #home .tokoh{display:block}
 #home .hrow{display:grid}
 #home .htext{padding:2px 0 8px}
@@ -809,7 +824,7 @@ html.ujian-aktif img{-webkit-user-drag:none}
   <div class="nomor-grid" id="bGrid" aria-label="Nomor soal"></div>
   <div id="bList"></div>
   <p style="text-align:center"><button type="button" class="ghost" id="bMore" hidden></button></p>
-  <p class="papan-n">Untuk soal TKP, "benar" berarti memilih jawaban dengan poin tertinggi (5). Pembahasan tersimpan di perangkat ini sampai Anda mengerjakan tryout berikutnya.</p>
+  <p class="papan-n">Untuk soal TKP, "benar" berarti memilih jawaban dengan poin tertinggi (5). Menu pembahasan khusus akun yang sudah terdaftar. Pembahasan tersimpan di perangkat ini sampai Anda mengerjakan tryout berikutnya atau keluar dari akun.</p>
 </section>
 <section id="result" hidden>
   <div class="brand" id="rjdl"></div>
@@ -842,6 +857,7 @@ html.ujian-aktif img{-webkit-user-drag:none}
 <div id="wmk" aria-hidden="true"></div>
 <div class="kunci" id="kunci" hidden role="alertdialog" aria-modal="true" aria-labelledby="kjudul"><div class="kotak"><h3 id="kjudul"></h3><p id="kteks"></p><button type="button" id="kbtn"></button></div></div>
 <div id="peringatan" role="status" aria-live="polite" hidden></div>
+<a class="wa" id="waGrup" href="https://chat.whatsapp.com/Enl7hBbHq5i5sxtu6O5oWb?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Gabung grup WhatsApp KamuJadiAsn"><span class="wa-i"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span class="wa-t"><small>Gabung Grup</small><b>WhatsApp</b></span></a>
 <footer class="foot">
   <p class="priv">Situs ini mencatat kunjungan dan aktivitas latihan (tanpa menyimpan alamat IP) untuk statistik dan perbaikan layanan.</p>
   <p>Created by <b>Ikhsan Alqodrisyah, S.Sos., M.I.Kom</b></p>
@@ -909,7 +925,7 @@ let VIEW="home",DEPTH=0;
 try{history.replaceState({kja:"home",d:0},"")}catch(e){}
 function terapkan(v){
   if(v==="admin"&&!ADMIN)v="home";
-  if(v==="bahas"&&!BAHAS)v="home";
+  if(v==="bahas"&&!bahasBoleh())v="home";
   _show(v);VIEW=v;
   const tk=$("tk");document.documentElement.style.setProperty("--tkh",(tk&&!tk.hidden)?"38px":"0px");
   $("navbar").hidden=(v==="home"||(v==="quiz"&&ujianJalan()));
@@ -1308,12 +1324,12 @@ async function selesai(){
   else if(bobot&&RVW.some(x=>!x.poin)){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot){$("rinci").textContent="Penilaian memakai bobot jawaban: setiap soal bernilai 1 sampai 5 poin sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else{const benar=S.filter((x,i)=>A[i]===rv[x.urutan].jawaban).length;$("rinci").textContent=benar+" benar, "+(S.length-benar-kosong)+" salah, "+kosong+" kosong. Setiap soal benar bernilai "+r.poin+" poin."}
-  if(!AK&&RVW.length){
-    BAHAS={nama:P.nama,kode:P.kode,skor:r.skor,maks:r.maks,waktu:Date.now(),items:S.map((s,i)=>{const k=rv[s.urutan]||{};return{no:i+1,bg:s.bagian||"",q:s.pertanyaan,op:s.opsi,a:A[i],k:k.jawaban,p:k.poin||null,pem:k.pembahasan||""}})};
-    try{localStorage.setItem("kja_bahas",JSON.stringify(BAHAS))}catch(e){}
-  }else if(!AK){BAHAS=null;try{localStorage.removeItem("kja_bahas")}catch(e){}}
-  $("aksiBahas").hidden=!BAHAS||AK;renderBahasTerakhir();
-  $("review").innerHTML=AK?kotakPeringkat(r.peringkat)+'<div class="rv"><div class="sans">Kunci jawaban dan pembahasan dibuka setelah Try Out Akbar ditutup (28 Desember 2026, pukul 00.00 WIB, atau 01.00 WITA / 02.00 WIT). Buka lagi halaman ini setelah itu.</div></div>':(BAHAS?[]:S).map((s,i)=>{
+  if(!AK){
+    BAHAS=RVW.length?susunBahas(r,S,A,rv):null;
+    try{if(BAHAS)localStorage.setItem("kja_bahas",JSON.stringify(BAHAS));else localStorage.removeItem("kja_bahas")}catch(e){}
+  }
+  $("aksiBahas").hidden=!bahasBoleh()||AK;renderBahasTerakhir();
+  $("review").innerHTML=AK?kotakPeringkat(r.peringkat)+'<div class="rv"><div class="sans">Kunci jawaban dan pembahasan dibuka setelah Try Out Akbar ditutup (28 Desember 2026, pukul 00.00 WIB, atau 01.00 WITA / 02.00 WIT). Buka lagi halaman ini setelah itu.</div></div>':[].map((s,i)=>{
     const k=rv[s.urutan],p=k.poin;
     if(p){
       const got=A[i]<0?0:p[A[i]],mx=Math.max.apply(null,p),cls=got===mx?"ok":(got<=2?"no":"mid");
@@ -1342,7 +1358,7 @@ function tr(m){
 function akun(msg,buka){
   const a=$("akun");
   statusAkun();
-  if(S){show("home");a.innerHTML='<div class="akun akun-in row"><div class="akun-r"><span class="avatar in" aria-hidden="true">'+esc(String(S.email||"?").charAt(0).toUpperCase())+'</span><span class="sans"><span class="akun-k">\u2705 Sudah masuk</span><b class="akun-e">'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span></div><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);ADMIN=false;ADMCEK="";akun();riwayat();muatAkbar();muatPapan();muatPapanGas()};pasangMenuAdmin();cekAdmin();return}
+  if(S){show("home");a.innerHTML='<div class="akun akun-in row"><div class="akun-r"><span class="avatar in" aria-hidden="true">'+esc(String(S.email||"?").charAt(0).toUpperCase())+'</span><span class="sans"><span class="akun-k">\u2705 Sudah masuk</span><b class="akun-e">'+esc(S.email)+'</b> <span class="lencana" id="statusakun"></span></span></div><button class="ghost" id="keluar">Keluar</button></div>';$("keluar").onclick=()=>{simpan(null);ADMIN=false;ADMCEK="";BAHAS=null;try{localStorage.removeItem("kja_bahas")}catch(e){}renderBahasTerakhir();akun();riwayat();muatAkbar();muatPapan();muatPapanGas()};pasangMenuAdmin();cekAdmin();return}
   if(!msg&&!buka){
     show("home");
     a.innerHTML='<div class="akun akun-tamu"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div class="akun-r"><span class="avatar tamu" aria-hidden="true">\uD83D\uDC64</span><span class="sans"><span class="akun-k">Mode tamu</span><b class="akun-e">Anda belum masuk</b> <span class="lencana">Tamu</span></span></div><span style="display:flex;flex-wrap:wrap;gap:8px"><button id="masukdulu">Masuk / Daftar</button><button class="ghost" id="lihatsoal">Lihat paket soal</button></span></div><p style="margin:10px 0 0;font-size:15px">Paket gratis bisa langsung dikerjakan. <b>Masuk</b> untuk membuka paket premium, menyimpan riwayat nilai, dan ikut Try Out Akbar.</p></div>';
@@ -1674,7 +1690,15 @@ setInterval(()=>{if(VIEW==="admin"&&(TABADM==="ringkasan"||TABADM==="pengerjaan"
 
 /* ===== MENU PEMBAHASAN ===== */
 let BAHAS=null,BF="",BS="",BN=15;
-try{const x=JSON.parse(localStorage.getItem("kja_bahas")||"null");if(x&&Array.isArray(x.items)&&x.items.length)BAHAS=x}catch(e){}
+try{
+  const x=JSON.parse(localStorage.getItem("kja_bahas")||"null");
+  if(x&&Array.isArray(x.items)&&x.items.length&&S&&x.em===S.email)BAHAS=x;else if(x)localStorage.removeItem("kja_bahas");
+}catch(e){}
+function susunBahas(r,soalArr,jw,rv){
+  if(!S)return null;   /* pembahasan khusus akun yang sudah login */
+  return{em:S.email,nama:P.nama,kode:P.kode,skor:r.skor,maks:r.maks,waktu:Date.now(),items:soalArr.map((s,i)=>{const k=rv[s.urutan]||{};return{no:i+1,bg:s.bagian||"",q:s.pertanyaan,op:s.opsi,a:jw[i],k:k.jawaban,p:k.poin||null,pem:k.pembahasan||""}})};
+}
+function bahasBoleh(){return !!(S&&BAHAS&&BAHAS.em===S.email)}
 function stBahas(it){
   if(it.a<0)return"ko";
   if(it.p){return it.p[it.a]===Math.max.apply(null,it.p)?"ok":"no"}
@@ -1710,10 +1734,10 @@ function renderBahas(){
   $("bList").innerHTML=L.length?L.slice(0,BN).map(kartuBahas).join(""):'<p class="mute">Tidak ada soal pada filter ini.</p>';
   $("bMore").hidden=L.length<=BN;$("bMore").textContent="Tampilkan "+Math.min(15,L.length-BN)+" soal lagi";
 }
-function bukaBahas(){if(!BAHAS)return;BF="";BS="";BN=15;show("bahas");renderBahas()}
+function bukaBahas(){if(!bahasBoleh())return;BF="";BS="";BN=15;show("bahas");renderBahas()}
 function renderBahasTerakhir(){
   const el=$("bahasLast");if(!el)return;
-  if(!BAHAS){el.innerHTML="";return}
+  if(!bahasBoleh()){el.innerHTML="";return}
   el.innerHTML='<div class="bl"><div><b>📖 Pembahasan terakhir Anda</b><p class="mute" style="margin:2px 0 0">'+esc(BAHAS.nama)+' · skor '+BAHAS.skor+' / '+BAHAS.maks+' · '+new Date(BAHAS.waktu).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short"})+'</p></div><button type="button" id="btnBahasLast">Buka</button></div>';
   $("btnBahasLast").onclick=bukaBahas;
 }
@@ -2012,7 +2036,7 @@ function tampilCtaTamu(r,AK){
   if(!tamu()||AK){el.innerHTML="";return}
   const rasio=r.maks?r.skor/r.maks:0;
   const kalimat=rasio>=.8?"Hasil yang bagus! Daftar akun gratis agar perkembangan Anda tercatat dan bisa dibandingkan di latihan berikutnya.":rasio>=.5?"Lumayan! Daftar akun gratis untuk menyimpan nilai ini dan melihat apakah skor Anda naik di latihan berikutnya.":"Skor ini masih bisa naik. Daftar akun gratis untuk menyimpan nilai dan memantau kemajuan Anda dari latihan ke latihan.";
-  el.innerHTML='<div class="tamu-cta"><div class="tamu-cta-h">Simpan hasil latihan Anda</div><p>'+kalimat+'</p><ul><li>Simpan riwayat nilai dan lihat perkembangan Anda</li>'+(tickerOn()?'<li>Ikut Try Out Akbar gratis 27 Desember dan lihat peringkat Anda</li>':'')+'<li>Buka paket premium kapan pun Anda siap</li></ul><div class="tamu-cta-b"><button type="button" id="tamuDaftar">Daftar akun gratis</button><a href="#" id="tamuMasuk">Sudah punya akun? Masuk</a></div><p class="tamu-cta-n">Nilai kali ini belum tersimpan karena Anda belum masuk.</p></div>';
+  el.innerHTML='<div class="tamu-cta"><div class="tamu-cta-h">Simpan hasil latihan Anda</div><p>'+kalimat+'</p><ul><li>Simpan riwayat nilai dan lihat perkembangan Anda</li><li>Buka pembahasan lengkap dan trik cepat tiap soal</li>'+(tickerOn()?'<li>Ikut Try Out Akbar gratis 27 Desember dan lihat peringkat Anda</li>':'')+'<li>Buka paket premium kapan pun Anda siap</li></ul><div class="tamu-cta-b"><button type="button" id="tamuDaftar">Daftar akun gratis</button><a href="#" id="tamuMasuk">Sudah punya akun? Masuk</a></div><p class="tamu-cta-n">Nilai kali ini belum tersimpan karena Anda belum masuk.</p></div>';
   $("tamuDaftar").onclick=()=>{akun("","daftar");scrollTo(0,0)};
   $("tamuMasuk").onclick=ev=>{ev.preventDefault();akun("",true);scrollTo(0,0)};
 }
