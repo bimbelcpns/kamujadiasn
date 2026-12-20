@@ -1323,6 +1323,7 @@ async function selesai(){
   if(AK){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot&&RVW.some(x=>!x.poin)){$("rinci").textContent="TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
   else if(bobot){$("rinci").textContent="Penilaian memakai bobot jawaban: setiap soal bernilai 1 sampai 5 poin sesuai pilihan Anda. "+kosong+" soal tidak dijawab."}
+  else if(!RVW.length){$("rinci").textContent=(r.bagian&&r.bagian.TKP?"TWK dan TIU: "+r.poin+" poin per jawaban benar. TKP: bobot 1 sampai 5 sesuai pilihan Anda. ":"Setiap soal benar bernilai "+r.poin+" poin. ")+kosong+" soal tidak dijawab."}
   else{const benar=S.filter((x,i)=>A[i]===rv[x.urutan].jawaban).length;$("rinci").textContent=benar+" benar, "+(S.length-benar-kosong)+" salah, "+kosong+" kosong. Setiap soal benar bernilai "+r.poin+" poin."}
   if(!AK){
     BAHAS=RVW.length?susunBahas(r,S,A,rv):null;
