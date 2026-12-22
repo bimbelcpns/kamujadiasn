@@ -707,6 +707,95 @@ html.ujian-aktif .wa{display:none!important}
 .foot{padding-bottom:96px}
 @media print{.wa{display:none!important}}
 @media (prefers-reduced-motion:reduce){.wa{animation:none}.wa:hover{transform:none}}
+
+/* =====================================================================
+   TAMPILAN PROFESIONAL: menu bar, judul bagian, kartu, harga, footer
+   ===================================================================== */
+html{scroll-padding-top:calc(var(--tkh,0px) + 72px)}
+/* ---------- menu bar ---------- */
+.menubar{position:sticky;top:var(--tkh,0px);z-index:29;background:rgba(6,18,47,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(255,184,31,.4);box-shadow:0 12px 30px -18px rgba(0,0,0,.85)}
+body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
+.mb-in{max-width:1304px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.mb-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;flex:0 0 auto}
+.mb-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;font-size:19px;background:linear-gradient(145deg,#ffd466,#ffb81f);box-shadow:0 8px 16px -8px rgba(255,184,31,.9)}
+.mb-nm{font:800 17px var(--f-disp);letter-spacing:-.02em}
+.mb-nm em{font-style:normal;color:#ffb81f}
+.mb-links{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mb-links::-webkit-scrollbar{display:none}
+.mb-links a{flex:0 0 auto;padding:9px 14px;border-radius:999px;color:#cfdcff;text-decoration:none;font:700 14px var(--f-ui);white-space:nowrap;transition:background .15s,color .15s}
+.mb-links a[hidden]{display:none}
+.mb-links a:hover{background:rgba(255,255,255,.12);color:#fff}
+.mb-links a.on{background:#ffb81f;color:#07153a;box-shadow:0 8px 16px -10px rgba(255,184,31,.9)}
+@media (max-width:640px){.mb-nm{display:none}}
+@media (min-width:900px){.mb-in{padding:10px 24px}.mb-links{justify-content:center}.mb-in::after{content:"";flex:0 0 150px}}
+/* ---------- judul bagian ---------- */
+.sect{display:flex;align-items:center;gap:10px;margin:30px 0 14px;font:800 17px/1.3 var(--f-disp);letter-spacing:-.01em}
+.sect::before{content:"";flex:0 0 auto;width:6px;height:24px;border-radius:4px;background:linear-gradient(180deg,#ffb81f,#2347a8)}
+.sect::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
+.ms-t{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.ms-t::before{content:"";flex:0 0 auto;width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#ffb81f,#2347a8)}
+.ms-t::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
+.papan-h .sect::before,.papan-h .sect::after,#admin .sect::after{display:none}
+/* ---------- kartu umum ---------- */
+.pk,.papan,.grup,.klas,.akun,.cd{transition:box-shadow .2s,border-color .2s}
+.papan{box-shadow:0 20px 40px -30px rgba(7,21,58,.6)}
+.pk.terkunci{border-style:dashed;background:linear-gradient(135deg,var(--paper),var(--card))}
+/* ---------- hitung mundur SKD ---------- */
+.cd{position:relative;overflow:hidden;display:block;margin:20px 0;padding:18px;border-radius:26px;color:#fff;border:1.5px solid rgba(255,255,255,.14);
+  background:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.4px) 0 0/20px 20px,linear-gradient(150deg,#0a1b48 0%,#14368f 100%);box-shadow:0 26px 46px -28px rgba(10,27,72,.95)}
+.cd::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,184,31,.4),transparent 68%);pointer-events:none}
+.cd>*{position:relative;z-index:1}
+.cd .cd-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px;font:800 16px/1.3 var(--f-disp);color:#fff}
+.cd .cd-b{display:inline-block;padding:3px 11px;border-radius:999px;font:700 11.5px var(--f-ui);letter-spacing:.04em;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff}
+.cd .cd-b.ok{background:rgba(34,197,94,.2);border-color:rgba(74,222,128,.7);color:#bbf7d0}
+.cd .cd-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.cd .cd-g div{width:auto;padding:10px 2px 8px;text-align:center;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.cd .cd-g b{display:block;font:800 26px/1.1 var(--f-disp);letter-spacing:-.03em;color:#ffcf4d;text-shadow:0 2px 12px rgba(255,184,31,.45)}
+.cd .cd-g span{display:block;margin-top:3px;font:600 11.5px var(--f-ui);letter-spacing:.04em;color:#b9c9f5}
+.cd .cd-i{margin:12px 0 0;font-size:13.5px;line-height:1.55;color:#c7d6ff}
+/* ---------- kode premium ---------- */
+#kodebox .akun{position:relative;margin:18px 0 0;padding:18px;border-radius:24px;border:2px dashed rgba(255,184,31,.85);border-left-width:2px;background:linear-gradient(135deg,rgba(255,184,31,.16),var(--card));box-shadow:none}
+#kodebox .akun b{font:800 16px var(--f-disp)}
+/* ---------- kartu harga ---------- */
+#harga .hg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;padding:12px 0 6px}
+@media (max-width:699px){#harga .hg-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 12px}#harga .hg{scroll-snap-align:center}}
+#harga .hg{position:relative;display:flex;flex-direction:column;margin:0;padding:22px 18px 18px;border-radius:26px;border:1.5px solid var(--line);background:var(--card);box-shadow:0 22px 40px -30px rgba(7,21,58,.7);transition:transform .2s,box-shadow .2s}
+#harga .hg:hover{transform:translateY(-4px);box-shadow:0 28px 46px -26px rgba(7,21,58,.8)}
+#harga .hg-ico{display:grid;place-items:center;width:52px;height:52px;margin:0 0 12px;border-radius:16px;font-size:26px;background:linear-gradient(145deg,#e6edff,#fff);border:1px solid var(--line)}
+#harga .hg h3{margin:0;font:800 16.5px/1.25 var(--f-disp)}
+#harga .hrg{margin:10px 0 14px;font:800 32px/1 var(--f-disp);letter-spacing:-.03em;color:var(--pencil)}
+#harga .hrg small{margin-right:4px;font:700 15px var(--f-ui);letter-spacing:0;vertical-align:top;position:relative;top:3px}
+#harga .hg ul{flex:1;list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;align-content:start}
+#harga .hg li{position:relative;padding-left:27px;line-height:1.45;font-size:14.5px}
+#harga .hg li::before{content:"✓";position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--f-ui);background:rgba(26,160,90,.18);color:var(--ok)}
+#harga .hg button{width:100%;min-height:48px;border-radius:999px}
+#harga .hg.unggul{color:#fff;border-color:#ffb81f;border-width:2px;background:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.4px) 0 0/20px 20px,linear-gradient(160deg,#06122f 0%,#0d2766 58%,#1a43a6 100%);box-shadow:0 30px 52px -26px rgba(255,184,31,.6)}
+@media (min-width:700px){#harga .hg.unggul{transform:translateY(-8px)}#harga .hg.unggul:hover{transform:translateY(-12px)}}
+#harga .hg.unggul .hg-ico{background:linear-gradient(145deg,#ffd466,#ffb81f);border-color:transparent}
+#harga .hg.unggul h3{color:#fff}
+#harga .hg.unggul .hrg{color:#ffcf4d}
+#harga .hg.unggul li{color:#e6eeff}
+#harga .hg.unggul li::before{background:#ffb81f;color:#07153a}
+#harga .hg.unggul button{background:linear-gradient(180deg,#ffd466,#ffb81f);color:#07153a;border:0;box-shadow:0 12px 24px -10px rgba(255,184,31,.85)}
+#harga .hg-pita{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:#ffb81f;color:#07153a;font:800 12px var(--f-ui);letter-spacing:.05em;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(255,184,31,.9)}
+/* ---------- footer ---------- */
+.foot{position:relative;z-index:1;margin:48px 0 0;padding:0;text-align:left;color:#dbe6ff;background:linear-gradient(160deg,#050f2a,#0b1f55);border-top:3px solid #ffb81f}
+.foot-in{max-width:1100px;margin:0 auto;padding:38px 20px 26px;display:grid;gap:30px;grid-template-columns:1fr}
+@media (min-width:760px){.foot-in{grid-template-columns:1.4fr 1fr 1.3fr}}
+.foot-logo{font:800 26px var(--f-disp);letter-spacing:-.02em;color:#fff}
+.foot-logo em{font-style:normal;color:#ffb81f}
+.foot p{margin:10px 0 0;color:#aebde8;font-size:14px;line-height:1.65;max-width:none}
+.foot h4{margin:0 0 10px;font:800 12.5px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:#ffd466}
+.foot-col a{display:block;padding:6px 0;color:#dbe6ff;text-decoration:none;font-weight:600;font-size:14.5px;transition:color .15s,transform .15s}
+.foot-col a:hover{color:#fff;transform:translateX(3px)}
+.foot .sosmed{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;justify-content:flex-start}
+.foot .sosmed a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:13.5px}
+.foot .sosmed a:hover{background:rgba(255,255,255,.16);transform:none}
+.foot .sosmed svg{width:17px;height:17px}
+.foot-bar{display:flex;flex-direction:column;gap:6px;align-items:center;padding:16px 20px 104px;text-align:center;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#8fa3d6}
+.foot-bar b{color:#dbe6ff}
+.foot-bar .priv{max-width:640px;margin:0;color:#7e92c7;font-size:12.5px}
+@media (prefers-reduced-motion:reduce){#harga .hg,.foot-col a{transition:none}#harga .hg:hover,#harga .hg.unggul,#harga .hg.unggul:hover{transform:none}}
 #home .tokoh{display:block}
 #home .hrow{display:grid}
 #home .htext{padding:2px 0 8px}
@@ -727,6 +816,19 @@ html.ujian-aktif .wa{display:none!important}
 <canvas id="bintang" aria-hidden="true"></canvas>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Poster diperbesar"><button type="button" class="lb-x" id="lbx" aria-label="Tutup">&times;</button><img id="lbi" alt=""></div>
 <div class="tk" id="tk" role="region" aria-label="Pengumuman: Ikutilah Tryout Akbar gratis 27 Desember 2026 hanya di bimbel KamuJadiAsn" hidden><div class="tk-k"></div></div>
+<nav class="menubar" id="menuBar" aria-label="Menu utama">
+  <div class="mb-in">
+    <a class="mb-brand" href="#top" data-go="top" aria-label="KamuJadiAsn, kembali ke atas"><span class="mb-ico" aria-hidden="true">🎓</span><span class="mb-nm">Kamujadi<em>asn</em></span></a>
+    <div class="mb-links" id="mbLinks">
+      <a href="#top" data-go="top" class="on">Beranda</a>
+      <a href="#gasbox" data-go="gasbox">Tryout Gas</a>
+      <a href="#papangas" data-go="papangas">Peringkat</a>
+      <a href="#harga" data-go="harga">Paket Belajar</a>
+      <a href="#daftar" data-go="daftar">Latihan Soal</a>
+      <a href="#kontak" data-go="kontak">Kontak</a>
+    </div>
+  </div>
+</nav>
 <div class="top" id="top">
 <div id="heroLogin" hidden><div class="hero">
     <span data-wm></span>
@@ -858,15 +960,37 @@ html.ujian-aktif .wa{display:none!important}
 <div class="kunci" id="kunci" hidden role="alertdialog" aria-modal="true" aria-labelledby="kjudul"><div class="kotak"><h3 id="kjudul"></h3><p id="kteks"></p><button type="button" id="kbtn"></button></div></div>
 <div id="peringatan" role="status" aria-live="polite" hidden></div>
 <a class="wa" id="waGrup" href="https://chat.whatsapp.com/Enl7hBbHq5i5sxtu6O5oWb?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Gabung grup WhatsApp KamuJadiAsn"><span class="wa-i"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span class="wa-t"><small>Gabung Grup</small><b>WhatsApp</b></span></a>
-<footer class="foot">
-  <p class="priv">Situs ini mencatat kunjungan dan aktivitas latihan (tanpa menyimpan alamat IP) untuk statistik dan perbaikan layanan.</p>
-  <p>Created by <b>Ikhsan Alqodrisyah, S.Sos., M.I.Kom</b></p>
-  <div class="sosmed">
+
+</main><aside id="pk" class="pl" hidden><div id="akbar"></div><div class="pl-w" role="region" aria-roledescription="carousel" aria-label="Poster informasi"><div class="pl-t" id="pkt" tabindex="0"><figure class="pl-s" data-sampai="2026-12-27T23:59:59+07:00"><button type="button" class="pl-z" aria-label="Perbesar: Poster Try Out Akbar CPNS gratis 27 Desember 2026"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="1" width="800" height="960" alt="Poster Try Out Akbar CPNS gratis 27 Desember 2026"></button></figure><figure class="pl-s" data-sampai="2027-01-04T23:59:59+07:00"><button type="button" class="pl-z" aria-label="Perbesar: Poster Tryout GAS 1 gratis dari KamuJadiAsn, pelaksanaan 2 sampai 4 Januari 2027"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="2" width="820" height="1230" alt="Poster Tryout GAS 1 gratis dari KamuJadiAsn, pelaksanaan 2 sampai 4 Januari 2027" loading="lazy" decoding="async"></button></figure><figure class="pl-s" data-sampai="2026-12-21T23:59:59+07:00"><button type="button" class="pl-z" aria-label="Perbesar: Pengingat: batas pendaftaran dan submit SSCASN Senin 21 Desember 2026 pukul 23.59 WIB"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="3" width="820" height="1230" alt="Pengingat: batas pendaftaran dan submit SSCASN Senin 21 Desember 2026 pukul 23.59 WIB"></button></figure><figure class="pl-s"><button type="button" class="pl-z" aria-label="Perbesar: Linimasa seleksi CPNS 2026 sampai 2027: tahapan dan tanggalnya"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="4" width="820" height="1230" alt="Linimasa seleksi CPNS 2026 sampai 2027: tahapan dan tanggalnya"></button></figure></div><div class="pl-c" id="pkc"></div></div></aside></div>
+<footer class="foot" id="kontak">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <div class="foot-logo">Kamujadi<em>asn</em></div>
+      <p>Bimbel CPNS &amp; Seleksi ASN. Belajar lebih mudah, lulus lebih dekat. Latihan soal SKD dengan timer, skor otomatis, pembahasan, dan trik cepat.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Menu</h4>
+      <a href="#top" data-go="top">Beranda</a>
+      <a href="#gasbox" data-go="gasbox">Tryout Gas</a>
+      <a href="#papangas" data-go="papangas">Papan Peringkat</a>
+      <a href="#daftar" data-go="daftar">Latihan Soal</a>
+    </div>
+    <div class="foot-col">
+      <h4>Hubungi dan ikuti</h4>
+      <a href="https://wa.me/6285758447764" target="_blank" rel="noopener noreferrer">WhatsApp admin: 0857-5844-7764</a>
+      <a href="https://chat.whatsapp.com/Enl7hBbHq5i5sxtu6O5oWb?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener noreferrer">Grup WhatsApp KamuJadiAsn</a>
+      <div class="sosmed">
     <a href="https://www.instagram.com/ikhsan_alqodrisyah_" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@ikhsan_alqodrisyah_</a>
     <a href="https://www.tiktok.com/@ikhsanalqodrisyah" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v11a4 4 0 1 1-4-4"/><path d="M15 3c.3 2.6 2 4.3 5 4.6"/></svg>@ikhsanalqodrisyah</a>
   </div>
+    </div>
+  </div>
+  <div class="foot-bar">
+    <span>© 2026 KamuJadiAsn. Dibuat oleh <b>Ikhsan Alqodrisyah, S.Sos., M.I.Kom</b></span>
+    <span class="priv">Situs ini mencatat kunjungan dan aktivitas latihan (tanpa menyimpan alamat IP) untuk statistik dan perbaikan layanan.</span>
+  </div>
 </footer>
-</main><aside id="pk" class="pl" hidden><div id="akbar"></div><div class="pl-w" role="region" aria-roledescription="carousel" aria-label="Poster informasi"><div class="pl-t" id="pkt" tabindex="0"><figure class="pl-s" data-sampai="2026-12-27T23:59:59+07:00"><button type="button" class="pl-z" aria-label="Perbesar: Poster Try Out Akbar CPNS gratis 27 Desember 2026"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="1" width="800" height="960" alt="Poster Try Out Akbar CPNS gratis 27 Desember 2026"></button></figure><figure class="pl-s" data-sampai="2027-01-04T23:59:59+07:00"><button type="button" class="pl-z" aria-label="Perbesar: Poster Tryout GAS 1 gratis dari KamuJadiAsn, pelaksanaan 2 sampai 4 Januari 2027"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="2" width="820" height="1230" alt="Poster Tryout GAS 1 gratis dari KamuJadiAsn, pelaksanaan 2 sampai 4 Januari 2027" loading="lazy" decoding="async"></button></figure><figure class="pl-s" data-sampai="2026-12-21T23:59:59+07:00"><button type="button" class="pl-z" aria-label="Perbesar: Pengingat: batas pendaftaran dan submit SSCASN Senin 21 Desember 2026 pukul 23.59 WIB"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="3" width="820" height="1230" alt="Pengingat: batas pendaftaran dan submit SSCASN Senin 21 Desember 2026 pukul 23.59 WIB"></button></figure><figure class="pl-s"><button type="button" class="pl-z" aria-label="Perbesar: Linimasa seleksi CPNS 2026 sampai 2027: tahapan dan tanggalnya"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="4" width="820" height="1230" alt="Linimasa seleksi CPNS 2026 sampai 2027: tahapan dan tanggalnya"></button></figure></div><div class="pl-c" id="pkc"></div></div></aside></div>
+
 
 <script>
 const BASE="https://yggfwnbcktbdjjtdegoh.supabase.co/rest/v1/";
@@ -920,7 +1044,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const L="ABCDE";
 const ikon=k=>({TWK:"🏛️",TIU:"🧠",TKP:"🤝",SKD:"🎯"}[String(k).toUpperCase()]||"📘");
 let PAKET=[],P,A,n,sisa,t,kirim=false;
-function _show(v){["login","home","quiz","result","admin","bahas"].forEach(x=>$(x).hidden=x!==v);$("heroLogin").hidden=v!=="login";$("heroHome").hidden=v!=="home";const pk=v==="login"||v==="home";$("pk").hidden=!pk;$("lay").classList.toggle("pl-on",pk);if(window.__bintang)window.__bintang(v!=="quiz");if(pk&&window.__pkRefresh)window.__pkRefresh();const tk=$("tk"),tkOn=pk&&tickerOn(),was=tk.hidden;tk.hidden=!tkOn;if(tkOn&&was)bangunTicker();scrollTo(0,0)}
+function _show(v){document.body.dataset.v=v;["login","home","quiz","result","admin","bahas"].forEach(x=>$(x).hidden=x!==v);$("heroLogin").hidden=v!=="login";$("heroHome").hidden=v!=="home";const pk=v==="login"||v==="home";$("pk").hidden=!pk;$("lay").classList.toggle("pl-on",pk);if(window.__bintang)window.__bintang(v!=="quiz");if(pk&&window.__pkRefresh)window.__pkRefresh();const tk=$("tk"),tkOn=pk&&tickerOn(),was=tk.hidden;tk.hidden=!tkOn;if(tkOn&&was)bangunTicker();scrollTo(0,0)}
 let VIEW="home",DEPTH=0;
 try{history.replaceState({kja:"home",d:0},"")}catch(e){}
 function terapkan(v){
@@ -1126,18 +1250,20 @@ async function statusAkun(){
   const nt=$("notis");if(nt)nt.innerHTML="";
   renderKode();renderHarga();renderFasilitas();
 }
+function mbHarga(ada){const l=document.querySelector('#mbLinks [data-go="harga"]');if(l)l.hidden=!ada}
 function renderHarga(){
   const h=$("harga");if(!h)return;
-  if(TK>=3){h.innerHTML="";return}
-  let x='<div class="sect">'+(TK?"Tingkatkan paket Anda":"Pilih paket belajar")+'</div>';
+  if(TK>=3){h.innerHTML="";mbHarga(false);return}
+  const IKON=["","🎯","🚀","👑"];
+  let x='<div class="sect">'+(TK?"Tingkatkan paket Anda":"Paket belajar")+'</div><div class="hg-grid">';
   for(let k=TK+1;k<=3;k++){
-    x+='<div class="hg'+(k===2?" top":"")+'"><h3>'+esc(NAMA_TK[k])+'</h3><div class="hrg">'+HARGA_TK[k]+'</div><ul>'+RINCI_TK[k].map(r=>'<li>'+esc(r)+'</li>').join("")+'</ul><button data-beli="'+k+'">'+(S?'Pesan lewat WhatsApp':'Masuk untuk memesan')+'</button></div>';
+    x+='<div class="hg'+(k===2?" unggul":"")+'">'+(k===2?'<span class="hg-pita">⭐ Paling populer</span>':'')+'<div class="hg-ico" aria-hidden="true">'+IKON[k]+'</div><h3>'+esc(NAMA_TK[k])+'</h3><div class="hrg">'+String(HARGA_TK[k]).replace(/^Rp\s*/,'<small>Rp</small>')+'</div><ul>'+RINCI_TK[k].map(r=>'<li>'+esc(r)+'</li>').join("")+'</ul><button data-beli="'+k+'">'+(S?'Pesan lewat WhatsApp':'Masuk untuk memesan')+'</button></div>';
   }
-  h.innerHTML=x;
+  h.innerHTML=x+'</div>';mbHarga(true);
 }
 $("harga").onclick=e=>{const b=e.target.closest("button[data-beli]");if(b)pesanBerbayar(+b.dataset.beli)};
 const amanUrl=u=>/^https?:\/\//i.test(String(u||""));
-const kartuKunci=(ik,judul,info,nd)=>'<div class="pk"><div class="ico">🔒</div><div class="info"><h3>'+esc(judul)+'</h3><p>'+esc(info)+'</p></div><button class="ghost" data-buka="'+nd+'">Buka akses</button></div>';
+const kartuKunci=(ik,judul,info,nd)=>'<div class="pk terkunci"><div class="ico">🔒</div><div class="info"><h3>'+esc(judul)+'</h3><p>'+esc(info)+'</p></div><button class="ghost" data-buka="'+nd+'">Buka akses</button></div>';
 async function renderFasilitas(){
   const f=$("fasilitas");if(!f)return;
   let h='<div class="sect">Materi dan bimbingan</div>';
@@ -1756,6 +1882,27 @@ $("bGrid").onclick=e=>{
   const t=document.getElementById("bh-"+no);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
 };
 renderBahasTerakhir();
+
+/* ===== MENU BAR ATAS ===== */
+(function(){
+  const ids=["top","gasbox","papangas","harga","daftar","kontak"];
+  function aktif(){
+    const off=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tkh"))||0)+96;
+    let cur="top";
+    ids.forEach(id=>{if(id==="top")return;const e=document.getElementById(id);if(!e)return;const r=e.getBoundingClientRect();if(r.height>0&&r.top<=off)cur=id});
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur="kontak";
+    document.querySelectorAll("#mbLinks a").forEach(a=>{const on=a.dataset.go===cur;if(a.classList.contains("on")!==on){a.classList.toggle("on",on);if(on&&a.scrollIntoView&&document.body.dataset.v==="home"){const c=$("mbLinks");if(c&&c.scrollWidth>c.clientWidth)c.scrollTo({left:a.offsetLeft-60,behavior:"smooth"})}}});
+  }
+  let tk=0;addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(()=>{tk=0;aktif()})},{passive:true});
+  document.addEventListener("click",e=>{
+    const a=e.target.closest("[data-go]");if(!a)return;
+    e.preventDefault();
+    const id=a.dataset.go;
+    if(id==="top"){scrollTo({top:0,behavior:"smooth"});return}
+    const t=document.getElementById(id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  setTimeout(aktif,500);
+})();
 async function muatAkbar(){
   try{
     const d=await api("rpc/status_akbar",{method:"POST",body:"{}"});
