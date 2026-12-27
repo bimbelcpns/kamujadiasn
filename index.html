@@ -831,6 +831,7 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 .s8-ban{background:linear-gradient(150deg,#06122f,#0d2766 60%,#1a43a6);color:#fff;border:2px solid #ffb81f;border-radius:22px;padding:22px 18px;margin-bottom:14px;text-align:center}
 .s8-tag{display:inline-block;background:#ffb81f;color:#07153a;border-radius:99px;padding:4px 14px;font-size:12px;font-weight:800;letter-spacing:.05em}
 .s8-ban h2{color:#fff;font-size:clamp(28px,8vw,40px);margin:12px 0 2px}
+.s8-ajak{max-width:420px;margin:8px auto 12px;font-weight:700;font-size:18px;line-height:1.45;color:#fff}
 .s8-hrg{margin:0 0 14px}
 .s8-hrg b{color:#ffcf5a;font-size:30px;margin-right:6px}
 .s8-ban ul{list-style:none;padding:0;margin:0 auto 16px;max-width:340px;text-align:left}
@@ -1223,7 +1224,7 @@ function htmlSerba(){
   if(!list.length)return"";
   const kartu=list.map(x=>'<div class="pk pkh" role="listitem"><div class="ico">'+(SERBA?"📝":"🔒")+'</div><div class="info"><h3>'+esc(x.p.nama)+'</h3><p>110 soal · '+x.p.menit+' menit</p></div><button data-i="'+x.i+'" class="'+(SERBA?"":"ghost")+'">'+(SERBA?"Mulai":"Buka akses")+'</button></div>').join("");
   const aksi=SERBA?'<p class="s8-on">✅ Akses Anda aktif. Selamat berlatih!</p>':'<button type="button" class="s8-beli" data-serba="beli">Pesan lewat WhatsApp</button>'+(S?'<div class="kode-row"><input id="kodeserba" aria-label="Kode Serba 8 Ribu" placeholder="S8-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button type="button" data-serba="kode">Aktifkan</button></div><p class="s8-psn" id="pesanserba" role="status"></p>':'<p class="s8-psn">Masuk atau daftar akun gratis untuk memesan.</p>');
-  return'<section class="s8" id="serba"><div class="s8-ban"><span class="s8-tag">🔥 PROMO LATIHAN CPNS 2026</span><h2>Serba 8 Ribu</h2><p class="s8-hrg"><b>Rp8.000</b> untuk 3 paket soal</p><ul><li>330 soal SKD: TWK, TIU, TKP</li><li>Timer 100 menit per paket</li><li>Skor, ambang batas, dan pembahasan</li><li>Sekali bayar, akses selamanya</li></ul>'+aksi+'</div>'+railH(kartu)+'</section>';
+  return'<section class="s8" id="serba"><div class="s8-ban"><span class="s8-tag">🔥 PROMO LATIHAN CPNS 2026</span><h2>Serba 8 Ribu</h2><p class="s8-ajak">Ingin mencoba soal CPNS kisi-kisi 2026 yang HOTS? Hanya 8 ribu, investasi buat masa depan!</p><p class="s8-hrg"><b>Rp8.000</b> untuk 3 paket soal</p><ul><li>330 soal SKD: TWK, TIU, TKP</li><li>Timer 100 menit per paket</li><li>Skor, ambang batas, dan pembahasan</li><li>Sekali bayar, akses selamanya</li></ul>'+aksi+'</div>'+railH(kartu)+'</section>';
 }
 function pesanSerba(){
   if(!S){akun("Masuk atau daftar akun gratis dulu, lalu pesan Serba 8 Ribu.");scrollTo(0,0);return}
