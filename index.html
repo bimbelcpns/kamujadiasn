@@ -1199,6 +1199,29 @@ const normNama=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim();
 const isGas=p=>GAS.some(g=>normNama(g)===normNama(p&&p.nama));
 const need=p=>(isGas(p)||p.akses==="gratis")?0:Math.max(p.tingkat_min||0,1);
 let MEMUAT=true;
+let SERBA=false;
+const isSerba=p=>!!p&&p.kelompok==="Serba 8 Ribu";
+function htmlSerba(){
+  const list=PAKET.map((p,i)=>({p,i})).filter(x=>isSerba(x.p));
+  if(!list.length)return"";
+  const kartu=list.map(x=>'<div class="pk pkh" role="listitem"><div class="ico">'+(SERBA?"📝":"🔒")+'</div><div class="info"><h3>'+esc(x.p.nama)+'</h3><p>110 soal · '+x.p.menit+' menit</p></div><button data-i="'+x.i+'" class="'+(SERBA?"":"ghost")+'">'+(SERBA?"Mulai":"Buka akses")+'</button></div>').join("");
+  const beli=SERBA?'<p class="mute">✅ Akses Serba 8 Ribu Anda aktif.</p>':'<div class="akun" style="margin-top:12px"><b>Rp8.000 untuk 3 paket soal</b><p class="mute" style="margin:4px 0 10px">Terpisah dari paket premium. Bayar lewat WhatsApp, lalu masukkan kode di sini.</p><button type="button" data-serba="beli">Pesan lewat WhatsApp</button>'+(S?'<div class="kode-row"><input id="kodeserba" placeholder="S8-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button type="button" data-serba="kode">Aktifkan</button></div><p class="mute" id="pesanserba" role="status"></p>':"")+'</div>';
+  return'<section class="klas umum"><div class="klas-h"><span class="klas-t">🔥 Serba 8 Ribu</span><span class="klas-s">3 paket latihan SKD CPNS 2026</span></div>'+beli+railH(kartu)+'</section>';
+}
+function pesanSerba(){
+  if(!S){akun("Masuk atau daftar akun gratis dulu, lalu pesan Serba 8 Ribu.");scrollTo(0,0);return}
+  const wa="https://wa.me/6285758337764?text="+encodeURIComponent("Halo admin KamuJadiAsn, saya ingin membeli Serba 8 Ribu (Rp8.000). Email akun saya: "+S.email);
+  if(!window.open(wa,"_blank","noopener"))location.href=wa;
+}
+async function tukarSerba(){
+  const v=$("kodeserba").value.trim(),pk=$("pesanserba");
+  if(!v){pk.textContent="Masukkan kode terlebih dahulu.";return}
+  try{
+    const r=await api("rpc/tukar_kode_serba",{method:"POST",body:JSON.stringify({p_kode:v})});
+    if(r.ok){await statusAkun();return}
+    pk.textContent=r.pesan||"Kode tidak valid.";
+  }catch(e){pk.textContent="Kode belum bisa diperiksa. Coba lagi sebentar lagi."}
+}
 const railH=x=>'<div class="rail"><div class="rail-t" tabindex="0" role="list">'+x+'</div><button type="button" class="rail-b l" data-rail="-1" aria-label="Geser ke kiri">‹</button><button type="button" class="rail-b r" data-rail="1" aria-label="Geser ke kanan">›</button></div>';
 function stateGas(p){
   const now=Date.now()+OFF,m=p&&p.jadwal_mulai?tms(p.jadwal_mulai):0,e=p&&p.jadwal_selesai?tms(p.jadwal_selesai):0;
@@ -1242,7 +1265,7 @@ function gambarDaftar(){
   let h="";
   if(gb){gb.classList.remove("memuat");gb.innerHTML=gas}else h=gas;
   if(!PAKET.length){d.innerHTML=h+'<p class="mute">Belum ada paket soal lainnya.</p>';return}
-  const semua=PAKET.map((p,i)=>({p,i})).filter(x=>!isGas(x.p));
+  const semua=PAKET.map((p,i)=>({p,i})).filter(x=>!isGas(x.p)&&!isSerba(x.p));
   const umum=semua.filter(x=>need(x.p)===0),prem=semua.filter(x=>need(x.p)>0);
   if(umum.length)h+='<section class="klas umum"><div class="klas-h"><span class="klas-t">Paket gratis</span><span class="klas-s">Terbuka untuk umum, bisa langsung dikerjakan</span></div>'+rail(umum.map(x=>kartu(x.p,x.i)).join(""))+'</section>';
   if(prem.length){
@@ -1251,11 +1274,12 @@ function gambarDaftar(){
     const grup=[...new Set(prem.map(kunciG))].sort((a,b)=>{const u=g=>g===LAIN?100:(URUT_GRUP.indexOf(g)<0?99:URUT_GRUP.indexOf(g));return u(a)-u(b)});
     h+='<section class="klas prem"><div class="klas-h"><span class="klas-t">⭐ Paket premium</span><span class="klas-s">Perlu akses Premium</span></div>'+grup.map(g=>'<div class="sub"><div class="grup-j">'+esc(g)+'</div><p class="mute" style="margin:0 0 6px">'+esc(g===LAIN?"Paket tambahan khusus anggota Premium.":(INFO_GRUP[g]||"Simulasi SKD lengkap (TWK, TIU, dan TKP), khusus anggota Premium."))+'</p>'+rail(prem.filter(x=>kunciG(x)===g).map(x=>kartu(x.p,x.i)).join(""))+'</div>').join("")+'</section>';
   }
-  d.innerHTML=h;
+  d.innerHTML=h+htmlSerba();
 }
 let BERLAKU=null;
 async function statusAkun(){
-  PAID=false;BERLAKU=null;TK=0;
+  PAID=false;BERLAKU=null;TK=0;SERBA=false;
+  if(S){try{SERBA=(await api("rpc/punya_serba",{method:"POST",body:"{}"}))===true}catch(e){}}
   if(S){try{
     let r;try{r=await api("profil?select=status,berlaku_sampai,tingkat")}catch(e){r=await api("profil?select=status,berlaku_sampai")}
     const f=r[0],aktif=!!f&&f.status==="berbayar"&&(!f.berlaku_sampai||new Date(f.berlaku_sampai)>new Date());
@@ -1362,7 +1386,7 @@ async function muat(){
   addEventListener("online",()=>{nb.hidden=true;try{if(!PAKET.length)muat();muatAkbar();muatPapan();muatPapanGas()}catch(e){}});
   cek();nb.hidden=navigator.onLine!==false;
 })();
-$("daftar").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)mulai(+b.dataset.i)};
+$("daftar").onclick=e=>{const s=e.target.closest("button[data-serba]");if(s){s.dataset.serba==="kode"?tukarSerba():pesanSerba();return}const b=e.target.closest("button[data-i]");if(b)mulai(+b.dataset.i)};
 $("gasbox").onclick=e=>{if(e.target.closest("[data-retry]")){muat();return}const b=e.target.closest("button[data-i]");if(b)mulai(+b.dataset.i)};
 gambarGasAwal();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rail]");if(!b)return;const t=b.parentElement.querySelector(".rail-t");if(t)t.scrollBy({left:(+b.dataset.rail)*Math.max(200,t.clientWidth*.8),behavior:"smooth"})});
@@ -1375,8 +1399,9 @@ async function mulai(i){
     if(sg==="belum"){alert("Tryout Gas belum dibuka. Jadwal pembukaan: "+tglWIB(tms(p.jadwal_mulai),{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" pukul "+jamWIB(tms(p.jadwal_mulai))+" WIB.");return}
     if(sg==="tutup"){alert("Tryout Gas ini sudah ditutup.");return}
   }
-  if(!S&&need(p)>0){akun("Masuk atau daftar akun gratis dulu untuk membuka paket premium, lalu pesan paketnya.");scrollTo(0,0);return}
-  if(TK<need(p)){pesanBerbayar(need(p));return}
+  if(isSerba(p)){if(!S||!SERBA){pesanSerba();return}}
+  else if(!S&&need(p)>0){akun("Masuk atau daftar akun gratis dulu untuk membuka paket premium, lalu pesan paketnya.");scrollTo(0,0);return}
+  if(!isSerba(p)&&TK<need(p)){pesanBerbayar(need(p));return}
   let idg=null;
   if(isGas(p)){idg=await mintaIdentitasGas();if(!idg)return}
   try{
