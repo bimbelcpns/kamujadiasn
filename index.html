@@ -2333,7 +2333,6 @@ try{LOGO=L;pasangLogo()}catch(e){}
   const $s=id=>document.getElementById(id),d=$s("sambut"),t=$s("sambutT");
   if(!d||!d.showModal)return;
   if(/access_token|error/.test(location.hash))return;
-  try{if(localStorage.getItem("kja_ujian")||sessionStorage.getItem("kja_sambut"))return}catch(e){}
   const slides=t.querySelectorAll(".sb-s"),jml=slides.length;
   const kini=()=>Math.round(t.scrollLeft/((t.clientWidth||1)+12));
   const label=()=>{const i=kini();$s("sambutNo").textContent=(i+1)+" / "+jml;$s("sambutAksi").textContent=slides[i].dataset.label};
@@ -2348,19 +2347,19 @@ try{LOGO=L;pasangLogo()}catch(e){}
   $s("sambutAksi").onclick=()=>buka(slides[kini()].dataset.ke);
   $s("sambutTutup").onclick=()=>d.close();
   d.querySelectorAll("[data-geser]").forEach(b=>b.onclick=()=>{const i=(kini()+ +b.dataset.geser+jml)%jml;t.scrollTo({left:i*(t.clientWidth+12),behavior:"smooth"})});
-  /* tampil sekali, saat pertama kali pengunjung berada di Beranda */
-  let jadwal=0,pantau=null;
+  /* tampil setiap kali pengunjung masuk ke Beranda, termasuk saat dimuat ulang */
+  let jadwal=0,sebelum="";
   const cek=()=>{
-    clearTimeout(jadwal);
-    if(document.body.dataset.v!=="home")return;
+    const v=document.body.dataset.v||"";
+    if(v===sebelum)return;
+    sebelum=v;clearTimeout(jadwal);
+    if(v!=="home"){if(d.open)d.close();return}
     jadwal=setTimeout(()=>{
-      if(document.body.dataset.v!=="home")return;
-      pantau.disconnect();d.showModal();label();
-      try{sessionStorage.setItem("kja_sambut","1")}catch(e){}
+      try{if(localStorage.getItem("kja_ujian"))return}catch(e){}
+      if(!d.open){d.showModal();t.scrollLeft=0;label()}
     },800);
   };
-  pantau=new MutationObserver(cek);
-  pantau.observe(document.body,{attributes:true,attributeFilter:["data-v"]});
+  new MutationObserver(cek).observe(document.body,{attributes:true,attributeFilter:["data-v"]});
   cek();
 })();
 </script>
