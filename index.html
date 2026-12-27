@@ -860,6 +860,27 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 :root[data-theme="dark"] #mbLinks a.mb-s8{color:#ffcf5a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #mbLinks a.mb-s8{color:#ffcf5a}}
 </style>
+<style>
+/* ===== MENU TRYOUT GAS ===== */
+.grup.gas.gas2{position:relative;overflow:hidden;gap:14px;padding:20px 16px;color:#fff;border:2px solid var(--amber);background:linear-gradient(125deg,#06122f,#14368f,#5b1e86,#0d2766);background-size:300% 300%;animation:g2warna 9s ease infinite}
+.gas2>*{position:relative}
+.gas2::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);animation:g2kilat 4.5s ease-in-out infinite;pointer-events:none}
+.g2-kepala{display:flex;gap:14px;align-items:center}
+.g2-roket{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;font-size:30px;background:rgba(255,255,255,.14);animation:g2terbang 2s ease-in-out infinite}
+.gas2 .g2-kepala .grup-j{font-size:22px;color:#ffcf4d}
+.g2-kepala p{margin:2px 0 0;font-size:14.5px;line-height:1.45;color:#dbe7ff}
+.g2-chip{display:flex;flex-wrap:wrap;gap:8px}
+.g2-chip span{padding:5px 12px;border-radius:999px;font:700 13px var(--f-ui);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
+.gas2 .pk.pkh{background:var(--card);color:var(--ink);border:2px solid rgba(255,184,31,.8)}
+.gas2 .pk .ico{font-size:28px;animation:g2api 1.1s ease-in-out infinite alternate}
+.gas2 .pk button:not(:disabled){background:linear-gradient(180deg,#ffd466,#ffb81f);border:0;color:#07153a;animation:g2denyut 1.6s ease-out infinite}
+@keyframes g2warna{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes g2kilat{0%{left:-60%}60%,100%{left:130%}}
+@keyframes g2terbang{0%,100%{transform:translateY(3px) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+@keyframes g2api{from{transform:scale(.92) rotate(-5deg)}to{transform:scale(1.12) rotate(5deg)}}
+@keyframes g2denyut{0%{box-shadow:0 0 0 0 rgba(255,184,31,.8)}100%{box-shadow:0 0 0 12px rgba(255,184,31,0)}}
+@media (prefers-reduced-motion:reduce){.gas2,.gas2::before,.gas2 *{animation:none!important}}
+</style>
 <meta name="theme-color" content="#07153a">
 </head>
 <body>
@@ -1283,7 +1304,7 @@ function htmlGas(){
     const st=MEMUAT?"Memuat…":"Segera hadir";
     return `<div class="pk pkh" role="listitem"><div class="ico">🔥</div><div class="info"><h3><span style="white-space:nowrap">${esc(nama)}</span></h3><div><span class="lencana">Gratis</span></div><p>${st}</p></div><button type="button" disabled>${st}</button></div>`;
   };
-  return '<div class="grup gas"><div class="grup-j">Tryout Gas</div><p class="mute" style="margin:0">Simulasi SKD gratis untuk siapa saja. Tidak perlu daftar, daftar hanya jika ingin menyimpan nilai.</p>'+railH(GAS.map(kartuGas).join(""))+'</div>';
+  return '<div class="grup gas gas2"><div class="g2-kepala"><span class="g2-roket" aria-hidden="true">🚀</span><div><div class="grup-j">Tryout Gas</div><p>Simulasi SKD gratis untuk siapa saja. Tanpa daftar, langsung gas!</p></div></div><div class="g2-chip"><span>🎁 Gratis</span><span>📝 110 soal</span><span>🏆 Masuk peringkat</span></div>'+railH(GAS.map(kartuGas).join(""))+'</div>';
 }
 function gambarGasAwal(){const gb=$("gasbox");if(gb){gb.classList.remove("memuat");gb.innerHTML=htmlGas()}}
 function gambarDaftar(){
