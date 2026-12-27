@@ -2348,11 +2348,20 @@ try{LOGO=L;pasangLogo()}catch(e){}
   $s("sambutAksi").onclick=()=>buka(slides[kini()].dataset.ke);
   $s("sambutTutup").onclick=()=>d.close();
   d.querySelectorAll("[data-geser]").forEach(b=>b.onclick=()=>{const i=(kini()+ +b.dataset.geser+jml)%jml;t.scrollTo({left:i*(t.clientWidth+12),behavior:"smooth"})});
-  setTimeout(()=>{
-    if(document.body.dataset.v==="quiz")return;
-    d.showModal();label();
-    try{sessionStorage.setItem("kja_sambut","1")}catch(e){}
-  },800);
+  /* tampil sekali, saat pertama kali pengunjung berada di Beranda */
+  let jadwal=0,pantau=null;
+  const cek=()=>{
+    clearTimeout(jadwal);
+    if(document.body.dataset.v!=="home")return;
+    jadwal=setTimeout(()=>{
+      if(document.body.dataset.v!=="home")return;
+      pantau.disconnect();d.showModal();label();
+      try{sessionStorage.setItem("kja_sambut","1")}catch(e){}
+    },800);
+  };
+  pantau=new MutationObserver(cek);
+  pantau.observe(document.body,{attributes:true,attributeFilter:["data-v"]});
+  cek();
 })();
 </script>
 </body>
