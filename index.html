@@ -2455,6 +2455,29 @@ function bukaBayar(nama,harga,catatan){
 </script>
 <!-- ===== MODE GAMES SKD ===== -->
 <style>
+#game[open]{display:block;position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,calc(50% - 320px)) calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,#0a1538,#2a0f5e 60%,#14368f)!important;color:#fff!important;overflow:auto;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game .gq-atas{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800}
+#game #gqSkor{color:#ffcf4d}
+#game .gq-bar{height:10px;margin:10px 0 16px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+#game .gq-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf4d,#ff8a3d);transition:width .4s}
+#game #gqSoal{padding:18px;border-radius:18px;background:#fff;color:#10204a;font-size:18px;font-weight:700;white-space:pre-line}
+#game #gqOpsi button{background:#fff;color:#10204a;border:2px solid #fff;font-weight:700;transition:transform .1s}
+#game #gqOpsi button:active{transform:scale(.97)}
+#game #gqOpsi button:disabled{opacity:.55}
+#game #gqOpsi button.benar{background:#15803d;color:#fff;opacity:1;animation:gqpop .4s}
+#game #gqOpsi button.salah{background:#b91c1c;color:#fff;opacity:1;animation:gqgetar .4s}
+#game #gqKeluar{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+#game #gqLanjut{background:#ffb81f;border-color:#ffb81f;color:#07153a;font-weight:800}
+#gqWm{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;opacity:.09;font:700 14px/90px sans-serif;word-spacing:30px;transform:rotate(-24deg) scale(1.6);color:#888}
+#gqTirai{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px;text-align:center;background:#07153a}
+#gqTirai[hidden]{display:none}
+#game #gqKembali{max-width:300px;text-align:center;background:#ffb81f;color:#07153a;font-weight:800}
+@keyframes gqpop{50%{transform:scale(1.05)}}
+@keyframes gqgetar{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){#game *{animation:none!important;transition:none!important}}
+@media print{#game{display:none!important}}
+</style>
+<style>
 #game{width:min(520px,calc(100% - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;padding:18px;border:2px solid var(--amber);border-radius:22px;background:var(--card);color:var(--ink)}
 #game::backdrop{background:rgba(7,21,58,.85)}
 #game button{display:block;width:100%;min-height:46px;margin-top:8px;padding:10px 14px;border-radius:14px;text-align:left}
@@ -2465,12 +2488,15 @@ function bukaBayar(nama,harga,catatan){
 #game #gqLanjut,#game #gqKeluar{text-align:center}
 </style>
 <dialog id="game" aria-labelledby="gqNo">
-  <b id="gqNo"></b>
+  <div id="gqWm" aria-hidden="true"></div>
+  <div class="gq-atas"><b id="gqNo"></b><span id="gqSkor"></span></div>
+  <div class="gq-bar"><i id="gqBar"></i></div>
   <p id="gqSoal"></p>
   <div id="gqOpsi"></div>
   <div id="gqBahas" aria-live="polite"></div>
   <button type="button" id="gqLanjut" hidden></button>
-  <button type="button" class="ghost" id="gqKeluar">Keluar</button>
+  <button type="button" class="ghost" id="gqKeluar">Akhiri sesi</button>
+  <div id="gqTirai" hidden><b>⚠️ Tetap fokus!</b><p id="gqTiraiTeks"></p><button type="button" id="gqKembali">Lanjutkan soal</button></div>
 </dialog>
 <script>
 (function(){
@@ -2486,10 +2512,38 @@ function bukaBayar(nama,harga,catatan){
   const kosongkan=()=>{$g("gqSoal").textContent="";$g("gqOpsi").replaceChildren();$g("gqBahas").innerHTML="";$g("gqLanjut").hidden=true};
   const lanjut=(teks,fn)=>{const b=$g("gqLanjut");b.textContent=teks;b.onclick=fn;b.hidden=false};
   const gagal=(e,ulang)=>{$g("gqBahas").textContent="Gagal memuat: "+((e&&e.message)||"periksa koneksi internet.");lanjut("Coba lagi",ulang)};
+  const progres=()=>{$g("gqSkor").textContent="⭐ "+benar*2;$g("gqBar").style.width=(total?Math.min(no,total)/total*100:0)+"%"};
+  /* mode fokus */
+  let aktif=false,keluarHal=0;
+  const lain=on=>[...document.body.children].forEach(e=>{if(e!==d&&e.tagName!=="SCRIPT")e.inert=on});
+  const penuh=()=>{try{const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch(x){}};
+  const tirai=teks=>{if(!aktif||!$g("gqTirai").hidden)return;$g("gqTiraiTeks").textContent=teks+" (ke-"+(++keluarHal)+" kali)";$g("gqTirai").hidden=false};
+  const masuk=()=>{
+    aktif=true;keluarHal=0;$g("gqTirai").hidden=true;
+    $g("gqWm").textContent=((S&&S.email||"KamuJadiAsn")+" ").repeat(120);
+    d.show();lain(true);document.documentElement.style.overflow="hidden";
+    if(window.__bintang)window.__bintang(false);
+    try{history.pushState(history.state,"")}catch(x){}
+    penuh();
+  };
+  const selesaiFokus=()=>{
+    aktif=false;sesi++;d.close();lain(false);document.documentElement.style.overflow="";
+    if(window.__bintang)window.__bintang(true);
+    try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}
+    try{history.back()}catch(x){}
+  };
+  addEventListener("popstate",()=>{if(aktif)try{history.pushState(history.state,"")}catch(x){}});
+  addEventListener("beforeunload",e=>{if(aktif){e.preventDefault();e.returnValue=""}});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)tirai("Anda berpindah tab atau aplikasi")});
+  addEventListener("blur",()=>setTimeout(()=>{if(!document.hasFocus())tirai("Anda meninggalkan layar soal")},200));
+  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)tirai("Anda keluar dari layar penuh")});
+  ["copy","cut","contextmenu","selectstart","dragstart"].forEach(n=>d.addEventListener(n,e=>e.preventDefault()));
+  document.addEventListener("keydown",e=>{if(aktif&&(e.key==="PrintScreen"||((e.ctrlKey||e.metaKey)&&/^[cpsu]$/i.test(e.key)))){e.preventDefault();tirai("Tombol salin atau cetak tidak diizinkan")}},true);
+  $g("gqKembali").onclick=()=>{$g("gqTirai").hidden=true;penuh()};
   async function tampil(){
     const ini=++sesi;kosongkan();d.scrollTop=0;
     if(total&&no>=total){
-      $g("gqNo").textContent="Selesai 🎉";$g("gqSoal").textContent="Jawaban benar: "+benar+" dari "+total;
+      progres();$g("gqNo").textContent="Selesai 🎉";$g("gqSoal").textContent="Jawaban benar: "+benar+" dari "+total;
       lanjut("Ulangi dari awal",()=>{no=0;benar=0;simpanProgres();tampil()});return;
     }
     $g("gqNo").textContent="Memuat…";
@@ -2499,6 +2553,7 @@ function bukaBayar(nama,harga,catatan){
     total=q.total;
     if(no>=total)return tampil();
     $g("gqNo").textContent="Soal "+(no+1)+" dari "+total;
+    progres();
     $g("gqSoal").textContent=q.t;
     urut=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);
     $g("gqOpsi").replaceChildren(...urut.map((asli,i)=>{
@@ -2519,15 +2574,15 @@ function bukaBayar(nama,harga,catatan){
     x.innerHTML="<b></b><p></p><div>⚡ <b>Trik cepat:</b> <span></span></div>";
     x.querySelector("b").textContent=i===k?"✅ Benar!":"❌ Belum tepat. Jawaban: "+"ABCDE"[k];
     x.querySelector("p").textContent=h.b;x.querySelector("span").textContent=h.c;
-    no++;simpanProgres();
+    no++;simpanProgres();progres();
     lanjut(no<total?"Soal berikutnya ›":"Lihat hasil",tampil);
   }
   const buka=(src,kunci)=>{
     sumber=src;simpanKe=kunci;no=0;benar=0;total=0;
     try{const v=JSON.parse(localStorage.getItem(kunci));if(v){no=v[0];benar=v[1]}}catch(e){}
-    d.showModal();tampil();
+    masuk();progres();tampil();
   };
-  $g("gqKeluar").onclick=()=>{sesi++;d.close()};
+  $g("gqKeluar").onclick=()=>{if($g("gqNo").textContent.startsWith("Selesai")||confirm("Akhiri sesi? Progres tersimpan."))selesaiFokus()};
   $g("gmCoba").onclick=()=>buka({ambil:async n=>({t:CONTOH[n].t,o:CONTOH[n].o,total:CONTOH.length}),jawab:async n=>CONTOH[n]},"");
   document.querySelectorAll(".gm-p").forEach(b=>b.onclick=()=>{
     const paket=b.dataset.gp;
