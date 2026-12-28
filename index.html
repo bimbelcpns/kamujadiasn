@@ -885,6 +885,23 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 @media (min-width:741px){.lay>main{width:calc(100% - 32px);min-width:0}}
 @media (min-width:1100px){.lay.pl-on>main{width:auto}}
 </style>
+<style>/* menu Games Soal SKD */
+.gm{margin:18px 0;padding:20px 14px;border:2px solid var(--amber);border-radius:22px;text-align:center;color:#fff;background:linear-gradient(140deg,#2a0f5e,#14368f)}
+.gm-j{font:800 13px var(--f-ui);color:#ffcf4d}
+.gm h3{margin:6px 0;font:800 24px var(--f-disp)}
+.gm p{margin:0 0 14px}
+.gm-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gm-k{display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-radius:14px;background:rgba(255,255,255,.12)}
+.gm-k span{font-size:30px}
+.gm-h{margin:14px 0 8px;font:800 30px var(--f-disp);color:#ffcf4d}
+.gm #gmCoba{display:block;margin:10px auto 0;background:#ffb81f;border-color:#ffb81f;color:#07153a;font-weight:800}
+.gm .gm-p{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff}
+.gm-p span{font-size:30px}
+.gm-kode{max-width:300px;margin:14px auto 0}
+.gm-kode[hidden]{display:none}
+.gm-kode input{width:100%;min-height:46px;margin:6px 0;padding:0 14px;border:0;border-radius:999px;text-align:center;font-size:16px;color:#10204a;background:#fff}
+.gm button{width:100%;max-width:300px;min-height:46px;border-radius:999px}
+</style>
 <meta name="theme-color" content="#07153a">
 </head>
 <body>
@@ -900,6 +917,7 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
       <a href="#papangas" data-go="papangas">Peringkat</a>
       <a href="#harga" data-go="harga">Paket Belajar</a>
       <a href="#serba" data-go="serba" class="mb-s8" hidden>🔥 Serba 8 Ribu</a>
+      <a href="#games" data-go="games">🎮 Games Soal SKD</a>
       <a href="#daftar" data-go="daftar">Latihan Soal</a>
       <a href="#kontak" data-go="kontak">Kontak</a>
     </div>
@@ -958,6 +976,16 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
   <div data-berita></div>
   <div id="kodebox"></div>
   <div id="harga"></div>
+  <div id="games" class="gm">
+    <div class="gm-j">🎮 Games Soal SKD</div>
+    <h3>Games TIU 1</h3>
+    <p>Sekali beli, sudah termasuk 3 paket soal TIU.</p>
+    <div class="gm-g"><button type="button" class="gm-p" data-gp="Verbal" disabled><span aria-hidden="true">🧩</span><b>TIU Verbal</b><small>🔒 50 soal</small></button><button type="button" class="gm-p" data-gp="Numerik" disabled><span aria-hidden="true">🔢</span><b>TIU Numerik</b><small>🔒 50 soal</small></button><button type="button" class="gm-p" data-gp="Figural" disabled><span aria-hidden="true">🧠</span><b>TIU Figural</b><small>🔒 50 soal</small></button></div>
+    <div class="gm-h">Rp8.000</div>
+    <button type="button" id="gmBeli" disabled>Segera dibuka</button>
+    <div class="gm-kode" id="gmKotak"><label for="gmKode">Sudah punya kode?</label><input id="gmKode" autocomplete="off" autocapitalize="characters" placeholder="TIU-XXXXXXXXXX"><button type="button" id="gmPakai">Buka dengan kode</button><p id="gmPesan" role="status"></p></div>
+    <button type="button" id="gmCoba">▶ Coba contoh gratis (3 soal)</button>
+  </div>
   <div class="sect">Pilih paket latihan</div>
   <div id="notis"></div>
   <div class="paket memuat" id="daftar" style="margin-top:0"></div>
@@ -1322,7 +1350,7 @@ function gambarDaftar(){
   let h="";
   if(gb){gb.classList.remove("memuat");gb.innerHTML=gas}else h=gas;
   if(!PAKET.length){d.innerHTML=h+'<p class="mute">Belum ada paket soal lainnya.</p>';return}
-  const semua=PAKET.map((p,i)=>({p,i})).filter(x=>!isGas(x.p)&&!isSerba(x.p));
+  const semua=PAKET.map((p,i)=>({p,i})).filter(x=>!isGas(x.p)&&!isSerba(x.p)&&x.p.kelompok!=="Games TIU 1");
   const umum=semua.filter(x=>need(x.p)===0),prem=semua.filter(x=>need(x.p)>0);
   if(umum.length)h+='<section class="klas umum"><div class="klas-h"><span class="klas-t">Paket gratis</span><span class="klas-s">Terbuka untuk umum, bisa langsung dikerjakan</span></div>'+rail(umum.map(x=>kartu(x.p,x.i)).join(""))+'</section>';
   if(prem.length){
@@ -2407,22 +2435,135 @@ try{LOGO=L;pasangLogo()}catch(e){}
   <a id="byUnduh" download="QRIS-KamuJadiAsn.jpg">Unduh QRIS</a>
   <p>Bayar dari HP ini? Unduh gambarnya, lalu pilih dari galeri di aplikasi bank atau e-wallet. Kalau tombol unduh tidak bekerja, tekan lama gambarnya.</p>
   <a class="kirim" id="byWa" target="_blank" rel="noopener noreferrer">Sudah transfer, kirim bukti</a>
-  <p>Setelah pembayaran diperiksa, admin mengirim kode untuk dimasukkan di kotak kode website.</p>
+  <p id="byCat">Setelah pembayaran diperiksa, admin mengirim kode untuk dimasukkan di kotak kode website.</p>
   <button type="button" class="ghost" id="byTutup">Tutup</button>
 </dialog>
 <script>
 document.getElementById("byUnduh").href=document.getElementById("byQr").src;
 document.getElementById("byTutup").onclick=()=>document.getElementById("bayar").close();
-function bukaBayar(nama,harga){
+function bukaBayar(nama,harga,catatan){
   const d=document.getElementById("bayar");
   const wa="https://wa.me/6285758337764?text="+encodeURIComponent("Halo admin KamuJadiAsn, saya sudah transfer "+harga+" via QRIS untuk "+nama+". Email akun saya: "+(S?S.email:"")+". Bukti transfer saya lampirkan.");
   document.getElementById("byNama").textContent=nama;
   document.getElementById("byNom").textContent=harga;
+  document.getElementById("byCat").textContent=catatan||"Setelah pembayaran diperiksa, admin mengirim kode untuk dimasukkan di kotak kode website.";
   document.getElementById("byWa").href=wa;
   if(!d.showModal){location.href=wa;return}
   if(!d.open)d.showModal();
   d.scrollTop=0;
 }
+</script>
+<!-- ===== MODE GAMES SKD ===== -->
+<style>
+#game{width:min(520px,calc(100% - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;padding:18px;border:2px solid var(--amber);border-radius:22px;background:var(--card);color:var(--ink)}
+#game::backdrop{background:rgba(7,21,58,.85)}
+#game button{display:block;width:100%;min-height:46px;margin-top:8px;padding:10px 14px;border-radius:14px;text-align:left}
+#game .benar{background:#15803d;border-color:#15803d;color:#fff;opacity:1}
+#game .salah{background:#b91c1c;border-color:#b91c1c;color:#fff;opacity:1}
+#gqBahas{margin-top:14px;line-height:1.55}
+#gqBahas div{margin-top:10px;padding:12px;border:2px dashed var(--amber);border-radius:14px}
+#game #gqLanjut,#game #gqKeluar{text-align:center}
+</style>
+<dialog id="game" aria-labelledby="gqNo">
+  <b id="gqNo"></b>
+  <p id="gqSoal"></p>
+  <div id="gqOpsi"></div>
+  <div id="gqBahas" aria-live="polite"></div>
+  <button type="button" id="gqLanjut" hidden></button>
+  <button type="button" class="ghost" id="gqKeluar">Keluar</button>
+</dialog>
+<script>
+(function(){
+  /* hanya soal CONTOH. Soal berbayar ada di database, jangan ditaruh di file ini. */
+  const CONTOH=[
+    {t:"25% dari 480 adalah …",o:["96","110","120","125","140"],k:2,b:"25% = 25/100 = 1/4, sehingga 480 × 1/4 = 120.",c:"25% sama dengan dibagi 4."},
+    {t:"3, 6, 12, 24, …",o:["30","36","42","48","60"],k:3,b:"Setiap suku dikali 2, jadi 24 × 2 = 48.",c:"Cek dulu rasio dua suku berurutan sebelum mencari selisih."},
+    {t:"35 × 35 = …",o:["1.125","1.205","1.225","1.255","1.325"],k:2,b:"35 × 35 = 35 × 30 + 35 × 5 = 1.050 + 175 = 1.225.",c:"Kuadrat angka berakhiran 5: kalikan 3 × 4 = 12, lalu tempel 25."}];
+  const $g=id=>document.getElementById(id),d=$g("game");
+  const rpc=(f,isi)=>api("rpc/"+f,{method:"POST",body:JSON.stringify(isi||{})});
+  let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false;
+  const simpanProgres=()=>{if(simpanKe)try{localStorage.setItem(simpanKe,JSON.stringify([no,benar]))}catch(e){}};
+  const kosongkan=()=>{$g("gqSoal").textContent="";$g("gqOpsi").replaceChildren();$g("gqBahas").innerHTML="";$g("gqLanjut").hidden=true};
+  const lanjut=(teks,fn)=>{const b=$g("gqLanjut");b.textContent=teks;b.onclick=fn;b.hidden=false};
+  const gagal=(e,ulang)=>{$g("gqBahas").textContent="Gagal memuat: "+((e&&e.message)||"periksa koneksi internet.");lanjut("Coba lagi",ulang)};
+  async function tampil(){
+    const ini=++sesi;kosongkan();d.scrollTop=0;
+    if(total&&no>=total){
+      $g("gqNo").textContent="Selesai 🎉";$g("gqSoal").textContent="Jawaban benar: "+benar+" dari "+total;
+      lanjut("Ulangi dari awal",()=>{no=0;benar=0;simpanProgres();tampil()});return;
+    }
+    $g("gqNo").textContent="Memuat…";
+    let q;
+    try{q=await sumber.ambil(no);if(!q)throw new Error("Soal tidak ditemukan.")}catch(e){if(ini===sesi)gagal(e,tampil);return}
+    if(ini!==sesi)return;
+    total=q.total;
+    if(no>=total)return tampil();
+    $g("gqNo").textContent="Soal "+(no+1)+" dari "+total;
+    $g("gqSoal").textContent=q.t;
+    urut=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+    $g("gqOpsi").replaceChildren(...urut.map((asli,i)=>{
+      const b=document.createElement("button");b.type="button";b.className="ghost";
+      b.textContent="ABCDE"[i]+". "+q.o[asli];b.onclick=()=>jawab(i);return b;
+    }));
+  }
+  async function jawab(i){
+    const ini=sesi,tb=[...$g("gqOpsi").children];
+    tb.forEach(b=>b.disabled=true);$g("gqLanjut").hidden=true;$g("gqBahas").textContent="Memeriksa…";
+    let h;
+    try{h=await sumber.jawab(no,urut[i])}catch(e){if(ini===sesi)gagal(e,()=>jawab(i));return}
+    if(ini!==sesi)return;
+    const k=urut.indexOf(h.k);
+    tb[k].className="benar";
+    if(i===k)benar++;else tb[i].className="salah";
+    const x=$g("gqBahas");
+    x.innerHTML="<b></b><p></p><div>⚡ <b>Trik cepat:</b> <span></span></div>";
+    x.querySelector("b").textContent=i===k?"✅ Benar!":"❌ Belum tepat. Jawaban: "+"ABCDE"[k];
+    x.querySelector("p").textContent=h.b;x.querySelector("span").textContent=h.c;
+    no++;simpanProgres();
+    lanjut(no<total?"Soal berikutnya ›":"Lihat hasil",tampil);
+  }
+  const buka=(src,kunci)=>{
+    sumber=src;simpanKe=kunci;no=0;benar=0;total=0;
+    try{const v=JSON.parse(localStorage.getItem(kunci));if(v){no=v[0];benar=v[1]}}catch(e){}
+    d.showModal();tampil();
+  };
+  $g("gqKeluar").onclick=()=>{sesi++;d.close()};
+  $g("gmCoba").onclick=()=>buka({ambil:async n=>({t:CONTOH[n].t,o:CONTOH[n].o,total:CONTOH.length}),jawab:async n=>CONTOH[n]},"");
+  document.querySelectorAll(".gm-p").forEach(b=>b.onclick=()=>{
+    const paket=b.dataset.gp;
+    buka({ambil:n=>rpc("games_ambil",{p_paket:paket,p_no:n+1}),jawab:(n,i)=>rpc("games_jawab",{p_paket:paket,p_no:n+1,p_pilih:i})},"kja_gm_"+(S&&S.email)+"_"+paket);
+  });
+  const gambar=()=>{
+    document.querySelectorAll(".gm-p").forEach(b=>{b.disabled=!punya;b.querySelector("small").textContent=punya?"▶ Main":"🔒 50 soal"});
+    const t=$g("gmBeli");
+    t.disabled=!siap||punya;
+    $g("gmKotak").hidden=punya;
+    t.textContent=punya?"✅ Akses aktif":siap?"Beli dengan QRIS":"Segera dibuka";
+  };
+  let cekKe=0;
+  async function cek(){
+    const ini=++cekKe;
+    try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap}
+    catch(e){if(ini!==cekKe)return;punya=false;siap=false}
+    gambar();
+  }
+  $g("gmBeli").onclick=async()=>{
+    if(!S){akun("Masuk atau daftar akun gratis dulu, lalu beli Games TIU 1.");scrollTo(0,0);return}
+    await cek();
+    if(!punya&&siap)bukaBayar("Games TIU 1 (3 paket)","Rp8.000","Setelah pembayaran diperiksa, admin mengirim kode Games TIU 1. Masukkan di kotak kode pada menu Games.");
+  };
+  $g("gmPakai").onclick=async()=>{
+    const kode=$g("gmKode").value.trim(),pesan=$g("gmPesan"),b=$g("gmPakai");
+    if(!S){akun("Masuk atau daftar akun gratis dulu, lalu masukkan kode Games TIU 1.");scrollTo(0,0);return}
+    if(!kode){pesan.textContent="Tulis kodenya dulu.";return}
+    b.disabled=true;pesan.textContent="Memeriksa…";
+    try{await rpc("games_tukar",{p_kode:kode});pesan.textContent="";$g("gmKode").value="";await cek()}
+    catch(e){pesan.textContent=(e&&e.message)||"Gagal. Coba lagi."}
+    b.disabled=false;
+  };
+  new MutationObserver(cek).observe($g("akun"),{childList:true});
+  cek();
+})();
 </script>
 </body>
 </html>
