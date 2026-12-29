@@ -902,6 +902,19 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 .gm-kode input{width:100%;min-height:46px;margin:6px 0;padding:0 14px;border:0;border-radius:999px;text-align:center;font-size:16px;color:#10204a;background:#fff}
 .gm button{width:100%;max-width:300px;min-height:46px;border-radius:999px}
 </style>
+<style>/* dasbor admin */
+.ds-j{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;font-size:17px}
+.ds-j span{padding:3px 10px;border-radius:99px;background:var(--amber);color:#07153a;font-size:13px}
+.ds-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.ds-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ds-k{padding:14px;border-radius:18px;background:linear-gradient(135deg,#14368f,#2a0f5e);color:#fff}
+.ds-k b{display:block;font-size:32px;color:#ffcf4d}
+.ds-l{max-height:320px;overflow:auto;border-radius:16px;background:var(--card);color:var(--ink)}
+.ds-r{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ds-r div{min-width:0;overflow-wrap:anywhere}
+.ds-r small{display:block;color:var(--mute)}
+.ds-r time{flex:none;font-size:12.5px;color:var(--mute);text-align:right}
+</style>
 <meta name="theme-color" content="#07153a">
 </head>
 <body>
@@ -1011,7 +1024,8 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 <section id="admin" hidden>
   <h2 class="sect">🛠️ Panel Admin</h2>
   <div class="tabs" id="admTabs">
-    <button type="button" class="tab on" data-adm="ringkasan">Ringkasan</button>
+    <button type="button" class="tab on" data-adm="dasbor">📊 Dasbor</button>
+    <button type="button" class="tab" data-adm="ringkasan">Ringkasan</button>
     <button type="button" class="tab" data-adm="pengunjung">Pengunjung</button>
     <button type="button" class="tab" data-adm="pengerjaan">Pengerjaan</button>
     <button type="button" class="tab" data-adm="hasil">Hasil akun</button>
@@ -1295,6 +1309,7 @@ function htmlSerba(){
   return'<section class="s8" id="serba"><div class="s8-ban"><span class="s8-tag">🔥 PROMO LATIHAN CPNS 2026</span><div class="s8-art" aria-hidden="true"><span class="s8-kertas">📝</span><span class="s8-koin"><b>8</b>ribu</span><span class="s8-kertas k2">🎯</span><i>✦</i><i>✦</i><i>✦</i></div><h2>Serba 8 Ribu</h2><p class="s8-ajak">Ingin mencoba soal CPNS kisi-kisi 2026 yang HOTS? Hanya 8 ribu, investasi buat masa depan!</p><p class="s8-hrg"><b>Rp8.000</b> untuk 3 paket soal</p><ul><li>330 soal SKD: TWK, TIU, TKP</li><li>Timer 100 menit per paket</li><li>Skor, ambang batas, dan pembahasan</li><li>Sekali bayar, akses selamanya</li></ul>'+aksi+'</div>'+railH(kartu)+'</section>';
 }
 function pesanSerba(){
+  catatDasbor("beli","Serba 8 Ribu");
   if(!S){akun("Masuk atau daftar akun gratis dulu, lalu pesan Serba 8 Ribu.");scrollTo(0,0);return}
   bukaBayar("Serba 8 Ribu","Rp8.000");
 }
@@ -1443,6 +1458,7 @@ async function tukarKode(){
   btn.disabled=false;btn.textContent="Aktifkan";
 }
 function pesanBerbayar(nd){
+  catatDasbor("beli",NAMA_TK[nd>=1&&nd<=3?nd:1]);
   if(!S){akun("Masuk atau daftar akun gratis dulu, lalu pesan paketnya.");scrollTo(0,0);return}
   nd=nd>=1&&nd<=3?nd:1;
   bukaBayar(NAMA_TK[nd],HARGA_TK[nd]);
@@ -1487,6 +1503,7 @@ async function mulai(i){
   if(!isSerba(p)&&TK<need(p)){pesanBerbayar(need(p));return}
   let idg=null;
   if(isGas(p)){idg=await mintaIdentitasGas();if(!idg)return}
+  catatDasbor("mulai",p.nama,idg&&idg.nama);
   try{
     const soal=await api("soal?paket_id=eq."+p.id+"&select=urutan,pertanyaan,opsi,bagian&order=urutan");
     if(!soal.length){alert("Paket ini belum berisi soal.");return}
@@ -1833,8 +1850,36 @@ async function muatPapanGas(){
 }
 $("papangas").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){TABGAS=b.dataset.tab;muatPapanGas()}};
 
+/* ===== DASBOR ADMIN ===== */
+function idPengunjung(){
+  try{let v=localStorage.getItem("kja_vid");if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("kja_vid",v)}return v}
+  catch(e){return window.__vid||(window.__vid="s"+Math.random().toString(36).slice(2,12))}
+}
+function catatDasbor(jenis,detail,nama){
+  try{Promise.resolve(pastikanToken()).then(()=>api("rpc/adm_catat",{method:"POST",body:JSON.stringify({p_jenis:jenis,p_pengunjung:idPengunjung(),p_nama:nama||null,p_detail:detail||null})})).catch(()=>{})}catch(e){}
+}
+setTimeout(()=>{
+  try{if(Date.now()-(+sessionStorage.getItem("kja_kunjung")||0)<18e5)return;sessionStorage.setItem("kja_kunjung",Date.now())}catch(e){}
+  catatDasbor("kunjung");
+},1500);
+async function muatDasbor(el){
+  try{
+    const d=await api("rpc/adm_dasbor",{method:"POST",body:"{}"});
+    if(TABADM!=="dasbor"||VIEW!=="admin")return;
+    const jam=w=>new Date(w).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" WIB";
+    const siapa=r=>esc(r.nama||r.email||"Tamu "+String(r.pengunjung).slice(-4));
+    const daftar=(judul,isi,kosong)=>'<h3 class="ds-j">'+judul+' <span>'+new Set(isi.map(r=>r.email||r.pengunjung)).size+' orang</span></h3>'+(isi.length?'<div class="ds-l">'+isi.map(r=>'<div class="ds-r"><div><b>'+siapa(r)+'</b><small>'+esc(r.detail||"-")+'</small></div><time>'+jam(r.waktu)+'</time></div>').join("")+'</div>':'<p class="mute">'+kosong+'</p>');
+    el.innerHTML='<h3 class="ds-j">👥 Pengunjung</h3><div class="ds-g">'+d.periode.map(x=>'<div class="ds-k"><small>'+esc(x.label)+' terakhir</small><b>'+(+x.orang).toLocaleString("id-ID")+'</b><small>'+(+x.kunjungan).toLocaleString("id-ID")+' kunjungan</small></div>').join("")+'</div>'
+      +daftar("📝 Mengerjakan hari ini",d.mulai,"Belum ada yang mengerjakan hari ini.")
+      +daftar("🛒 Membuka beli paket (30 hari)",d.beli,"Belum ada yang membuka menu beli.")
+      +'<p class="mute">Dicatat sejak '+(d.sejak?jam(d.sejak):"belum ada data")+'.</p>';
+  }catch(e){
+    if(TABADM==="dasbor")el.innerHTML='<p class="gf-err">Gagal memuat: '+esc(e.message)+'<br>Pastikan admin_dasbor_supabase.sql sudah dijalankan.</p>';
+  }
+}
+
 /* ===== PENCATATAN AKTIVITAS & PANEL ADMIN ===== */
-let ADMIN=false,ADMCEK="",TABADM="ringkasan";
+let ADMIN=false,ADMCEK="",TABADM="dasbor";
 function infoPerangkat(){
   const ua=navigator.userAgent||"";let os="Lainnya",br="Lainnya";
   if(/Android/i.test(ua))os="Android";
@@ -1918,6 +1963,7 @@ async function muatAdmin(diam){
   const t=TABADM;
   document.querySelectorAll("#admTabs .tab").forEach(b=>b.classList.toggle("on",b.dataset.adm===t));
   if(!diam)el.innerHTML='<p class="mute">Memuat…</p>';
+  if(t==="dasbor")return muatDasbor(el);
   const P=(fn,b)=>api("rpc/"+fn,{method:"POST",body:JSON.stringify(b||{})});
   const st=x=>x==="selesai"?'<span class="adm-s ok">selesai</span>':x==="sedang mengerjakan"?'<span class="adm-s on">sedang mengerjakan</span>':'<span class="adm-s">tidak selesai</span>';
   try{
@@ -1944,7 +1990,7 @@ async function muatAdmin(diam){
   }catch(e){if(TABADM===t)el.innerHTML='<p class="gf-err">Gagal memuat: '+esc(e.message)+(/belum|function|404|PGRST202/i.test(String(e.message))?'<br>Pastikan admin_monitoring.sql sudah dijalankan.':'')+'</p>'}
 }
 $("admTabs").onclick=e=>{const b=e.target.closest("[data-adm]");if(b){TABADM=b.dataset.adm;muatAdmin()}};
-setInterval(()=>{if(VIEW==="admin"&&(TABADM==="ringkasan"||TABADM==="pengerjaan"))muatAdmin(true)},30000);
+setInterval(()=>{if(VIEW==="admin"&&(TABADM==="dasbor"||TABADM==="ringkasan"||TABADM==="pengerjaan"))muatAdmin(true)},30000);
 
 /* ===== MENU PEMBAHASAN ===== */
 let BAHAS=null,BF="",BS="",BN=15;
@@ -2595,6 +2641,7 @@ function bukaBayar(nama,harga,catatan){
   $g("gmCoba").onclick=()=>buka({ambil:async n=>({t:CONTOH[n].t,o:CONTOH[n].o,total:CONTOH.length}),jawab:async n=>CONTOH[n]},"");
   document.querySelectorAll(".gm-p").forEach(b=>b.onclick=()=>{
     const paket=b.dataset.gp;
+    catatDasbor("mulai","Games TIU "+paket);
     buka({ambil:n=>rpc("games_ambil",{p_paket:paket,p_no:n+1}),jawab:(n,i)=>rpc("games_jawab",{p_paket:paket,p_no:n+1,p_pilih:i})},"kja_gm_"+(S&&S.email)+"_"+paket);
   });
   const gambar=()=>{
@@ -2612,6 +2659,7 @@ function bukaBayar(nama,harga,catatan){
     gambar();
   }
   $g("gmBeli").onclick=async()=>{
+    catatDasbor("beli","Games TIU 1");
     if(!S){akun("Masuk atau daftar akun gratis dulu, lalu beli Games TIU 1.");scrollTo(0,0);return}
     await cek();
     if(!punya&&siap)bukaBayar("Games TIU 1 (3 paket)","Rp8.000","Setelah pembayaran diperiksa, admin mengirim kode Games TIU 1. Masukkan di kotak kode pada menu Games.");
