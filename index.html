@@ -2406,7 +2406,7 @@ try{LOGO=L;pasangLogo()}catch(e){}
     if(v!=="home"){if(d.open)d.close();return}
     jadwal=setTimeout(()=>{
       try{if(localStorage.getItem("kja_ujian"))return}catch(e){}
-      if(!d.open&&document.getElementById("gasform").hidden&&!document.querySelector("#bayar[open]")){d.showModal();t.scrollLeft=0;label();if(window.__bintang)window.__bintang(false)}
+      if(!d.open&&document.getElementById("gasform").hidden&&!document.querySelector("#bayar[open],#game[open]")){d.showModal();t.scrollLeft=0;label();if(window.__bintang)window.__bintang(false)}
     },800);
   };
   d.addEventListener("close",()=>{if(window.__bintang)window.__bintang(document.body.dataset.v!=="quiz")});
@@ -2506,7 +2506,10 @@ function bukaBayar(nama,harga,catatan){
     {t:"3, 6, 12, 24, …",o:["30","36","42","48","60"],k:3,b:"Setiap suku dikali 2, jadi 24 × 2 = 48.",c:"Cek dulu rasio dua suku berurutan sebelum mencari selisih."},
     {t:"35 × 35 = …",o:["1.125","1.205","1.225","1.255","1.325"],k:2,b:"35 × 35 = 35 × 30 + 35 × 5 = 1.050 + 175 = 1.225.",c:"Kuadrat angka berakhiran 5: kalikan 3 × 4 = 12, lalu tempel 25."}];
   const $g=id=>document.getElementById(id),d=$g("game");
-  const rpc=(f,isi)=>api("rpc/"+f,{method:"POST",body:JSON.stringify(isi||{})});
+  const rpc=(f,isi)=>{let t;return Promise.race([
+    Promise.resolve(pastikanToken()).then(()=>api("rpc/"+f,{method:"POST",body:JSON.stringify(isi||{})})),
+    new Promise((_,x)=>{t=setTimeout(()=>x(new Error("koneksi terlalu lambat.")),15000)})
+  ]).finally(()=>clearTimeout(t))};
   let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false;
   const simpanProgres=()=>{if(simpanKe)try{localStorage.setItem(simpanKe,JSON.stringify([no,benar]))}catch(e){}};
   const kosongkan=()=>{$g("gqSoal").textContent="";$g("gqOpsi").replaceChildren();$g("gqBahas").innerHTML="";$g("gqLanjut").hidden=true};
@@ -2514,10 +2517,10 @@ function bukaBayar(nama,harga,catatan){
   const gagal=(e,ulang)=>{$g("gqBahas").textContent="Gagal memuat: "+((e&&e.message)||"periksa koneksi internet.");lanjut("Coba lagi",ulang)};
   const progres=()=>{$g("gqSkor").textContent="⭐ "+benar*2;$g("gqBar").style.width=(total?Math.min(no,total)/total*100:0)+"%"};
   /* mode fokus */
-  let aktif=false,keluarHal=0;
+  let aktif=false,keluarHal=0,bertanya=false;
   const lain=on=>[...document.body.children].forEach(e=>{if(e!==d&&e.tagName!=="SCRIPT")e.inert=on});
   const penuh=()=>{try{const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch(x){}};
-  const tirai=teks=>{if(!aktif||!$g("gqTirai").hidden)return;$g("gqTiraiTeks").textContent=teks+" (ke-"+(++keluarHal)+" kali)";$g("gqTirai").hidden=false};
+  const tirai=teks=>{if(!aktif||bertanya||!$g("gqTirai").hidden)return;$g("gqTiraiTeks").textContent=teks+" (ke-"+(++keluarHal)+" kali)";$g("gqTirai").hidden=false};
   const masuk=()=>{
     aktif=true;keluarHal=0;$g("gqTirai").hidden=true;
     $g("gqWm").textContent=((S&&S.email||"KamuJadiAsn")+" ").repeat(120);
@@ -2548,7 +2551,7 @@ function bukaBayar(nama,harga,catatan){
     }
     $g("gqNo").textContent="Memuat…";
     let q;
-    try{q=await sumber.ambil(no);if(!q)throw new Error("Soal tidak ditemukan.")}catch(e){if(ini===sesi)gagal(e,tampil);return}
+    try{q=await sumber.ambil(no);if(!q&&no>0){total=no;if(ini===sesi)tampil();return}if(!q)throw new Error("Soal tidak ditemukan.")}catch(e){if(ini===sesi)gagal(e,tampil);return}
     if(ini!==sesi)return;
     total=q.total;
     if(no>=total)return tampil();
@@ -2582,7 +2585,13 @@ function bukaBayar(nama,harga,catatan){
     try{const v=JSON.parse(localStorage.getItem(kunci));if(v){no=v[0];benar=v[1]}}catch(e){}
     masuk();progres();tampil();
   };
-  $g("gqKeluar").onclick=()=>{if($g("gqNo").textContent.startsWith("Selesai")||confirm("Akhiri sesi? Progres tersimpan."))selesaiFokus()};
+  $g("gqKeluar").onclick=()=>{
+    if(!$g("gqNo").textContent.startsWith("Selesai")){
+      bertanya=true;const ya=confirm("Akhiri sesi? Progres tersimpan.");setTimeout(()=>{bertanya=false},600);
+      if(!ya){penuh();return}
+    }
+    selesaiFokus();
+  };
   $g("gmCoba").onclick=()=>buka({ambil:async n=>({t:CONTOH[n].t,o:CONTOH[n].o,total:CONTOH.length}),jawab:async n=>CONTOH[n]},"");
   document.querySelectorAll(".gm-p").forEach(b=>b.onclick=()=>{
     const paket=b.dataset.gp;
