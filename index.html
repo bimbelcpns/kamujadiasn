@@ -2693,6 +2693,8 @@ function bukaBayar(nama,harga,catatan){
       const isian=$g(id+"Kode"),pesan=$g(id+"Pesan"),b=$g(id+"Pakai"),kode=isian.value.trim();
       if(!S){akun("Masuk atau daftar akun gratis dulu, lalu masukkan kode "+nama+".");scrollTo(0,0);return}
       if(!kode){pesan.textContent="Tulis kodenya dulu.";return}
+      const awalan={gm:"TIU-",gt:"TWK-",gk:"TKP-"}[id];
+      if(!kode.toUpperCase().startsWith(awalan)){pesan.textContent="Kode untuk "+nama+" harus diawali "+awalan;return}
       b.disabled=true;pesan.textContent="Memeriksa…";
       try{await rpc("games_tukar",{p_kode:kode});pesan.textContent="";isian.value="";await cek()}
       catch(e){pesan.textContent=/salah atau sudah/.test(e&&e.message)?"Kode salah atau sudah dipakai.":"Gagal. Coba lagi."}
