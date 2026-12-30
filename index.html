@@ -2706,11 +2706,12 @@ function bukaBayar(nama,harga,catatan){
       const t=$g(id+"Beli");t.disabled=!sp||p;t.textContent=p?"✅ Akses aktif":sp?"Beli dengan QRIS":"Segera dibuka";
     });
   };
-  let cekKe=0;
+  let cekKe=0,ulangKe=0,jadwalCek=0;
   async function cek(){
     const ini=++cekKe;
     try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap;punyaT=!!(S&&r.punya_twk);siapT=!!r.siap_twk;punyaK=!!(S&&r.punya_tkp);siapK=!!r.siap_tkp}
-    catch(e){if(ini!==cekKe)return;punya=false;siap=false;punyaT=false;siapT=false;punyaK=false;siapK=false}
+    catch(e){if(ini!==cekKe)return;if(!S){punya=punyaT=punyaK=false}gambar();clearTimeout(jadwalCek);if(ulangKe<5)jadwalCek=setTimeout(cek,2000*++ulangKe);return}
+    ulangKe=0;
     gambar();
   }
   [["gm","Games TIU 1",()=>punya,()=>siap],["gt","Games TWK 1",()=>punyaT,()=>siapT],["gk","Games TKP 1",()=>punyaK,()=>siapK&&TKP_JUAL]].forEach(([id,nama,sudah,ada])=>{
@@ -2733,6 +2734,8 @@ function bukaBayar(nama,harga,catatan){
     };
   });
   new MutationObserver(cek).observe($g("akun"),{childList:true});
+  const segarkan=()=>{if(!document.hidden){ulangKe=0;cek()}};
+  addEventListener("online",segarkan);document.addEventListener("visibilitychange",segarkan);
   cek();
 })();
 </script>
