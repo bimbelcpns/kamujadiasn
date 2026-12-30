@@ -1022,7 +1022,7 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
     <div class="gm-j">🎮 Games Soal SKD</div>
     <h3>Games TKP 1</h3>
     <p>3 paket TKP, 45 soal per paket. Target skor 166 dari 225.</p>
-    <div class="gm-g"><button type="button" class="gm-p" data-gp="TKP 1" disabled><span aria-hidden="true">🤝</span><b>TKP 1</b><small>🔒 45 soal</small></button><button type="button" class="gm-p" data-gp="TKP 2" disabled><span aria-hidden="true">💬</span><b>TKP 2</b><small>Segera</small></button><button type="button" class="gm-p" data-gp="TKP 3" disabled><span aria-hidden="true">🌟</span><b>TKP 3</b><small>Segera</small></button></div>
+    <div class="gm-g"><button type="button" class="gm-p" data-gp="TKP 1" disabled><span aria-hidden="true">🤝</span><b>TKP 1</b><small>🔒 45 soal</small></button><button type="button" class="gm-p" data-gp="TKP 2" disabled><span aria-hidden="true">💬</span><b>TKP 2</b><small>🔒 45 soal</small></button><button type="button" class="gm-p" data-gp="TKP 3" disabled><span aria-hidden="true">🌟</span><b>TKP 3</b><small>🔒 45 soal</small></button></div>
     <div class="gm-h">Rp8.000</div>
     <button type="button" id="gkBeli" disabled>Segera dibuka</button>
     <div class="gm-kode" id="gkKotak"><label for="gkKode">Sudah punya kode?</label><input id="gkKode" autocomplete="off" autocapitalize="characters" placeholder="TKP-XXXXXXXXXX"><button type="button" id="gkPakai">Buka dengan kode</button><p id="gkPesan" role="status"></p></div>
@@ -2578,7 +2578,7 @@ function bukaBayar(nama,harga,catatan){
     new Promise((_,x)=>{t=setTimeout(()=>x(new Error("koneksi terlalu lambat.")),15000)})
   ]).finally(()=>clearTimeout(t))};
   let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false,punyaT=false,siapT=false,punyaK=false,siapK=false,tkp=false;
-  const TKP_JUAL=false; /* ubah ke true kalau soal TKP sudah layak dijual */
+  const TKP_JUAL=true;
   const simpanProgres=()=>{if(simpanKe)try{localStorage.setItem(simpanKe,JSON.stringify([no,benar]))}catch(e){}};
   const kosongkan=()=>{$g("gqSoal").textContent="";$g("gqOpsi").replaceChildren();$g("gqBahas").innerHTML="";$g("gqLanjut").hidden=true};
   const lanjut=(teks,fn)=>{const b=$g("gqLanjut");b.textContent=teks;b.onclick=fn;b.hidden=false};
@@ -2669,7 +2669,7 @@ function bukaBayar(nama,harga,catatan){
     buka({ambil:n=>rpc("games_ambil",{p_paket:paket,p_no:n+1}),jawab:(n,i)=>rpc("games_jawab",{p_paket:paket,p_no:n+1,p_pilih:i})},"kja_gm_"+(S&&S.email)+"_"+paket);
   });
   const gambar=()=>{
-    document.querySelectorAll(".gm-p").forEach(b=>{const g=b.dataset.gp,ok=g.startsWith("TKP")?punyaK&&g==="TKP 1":g.startsWith("TWK")?punyaT:punya;b.disabled=!ok;b.querySelector("small").textContent=ok?"▶ Main":g.startsWith("TKP")?(g==="TKP 1"?"🔒 45 soal":"Segera"):"🔒 50 soal"});
+    document.querySelectorAll(".gm-p").forEach(b=>{const g=b.dataset.gp,ok=g.startsWith("TKP")?punyaK:g.startsWith("TWK")?punyaT:punya;b.disabled=!ok;b.querySelector("small").textContent=ok?"▶ Main":g.startsWith("TKP")?"🔒 45 soal":"🔒 50 soal"});
     [["gm",punya,siap],["gt",punyaT,siapT],["gk",punyaK,siapK&&TKP_JUAL]].forEach(([id,p,sp])=>{
       $g(id+"Kotak").hidden=p;
       const t=$g(id+"Beli");t.disabled=!sp||p;t.textContent=p?"✅ Akses aktif":sp?"Beli dengan QRIS":"Segera dibuka";
