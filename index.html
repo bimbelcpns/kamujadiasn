@@ -930,6 +930,36 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 @keyframes sbHalus{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){#sambut[open]{animation:none}}
 </style>
+<style>/* Arena Games SKD */
+#arena{margin:22px 0;border-radius:24px;overflow:hidden;background:#0b1633;color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 50px -24px rgba(3,10,35,.8)}
+#arena .ar-h{padding:18px 18px 0;text-align:center}
+#arena .ar-logo{display:block;width:190px;height:auto;margin:0 auto 12px;padding:8px 14px;border-radius:18px;background:#fff}
+#arena .ar-h small{font:800 11px var(--f-ui);letter-spacing:.14em;color:#9fb4e8}
+#arena .ar-h h2{margin:4px 0 2px;font:800 24px var(--f-disp);color:#fff}
+#arena .ar-h p{margin:0 0 16px;font-size:14px;color:#b9c7ea}
+#arena .ar-t{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 14px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07)}
+#arena .ar-t button{min-height:44px;border:0;border-radius:11px;background:none;color:#b9c7ea;font:800 14px var(--f-ui)}
+#arena .ar-t button[aria-selected="true"]{background:var(--ak);color:#07112b}
+#arena .gm{margin:0;padding:18px 14px 20px;border:0;border-radius:0;background:none;text-align:left}
+#arena .gm[hidden]{display:none}
+#arena .gm-j{display:none}
+#arena .gm h3{margin:0;font-size:19px;padding-left:12px;border-left:4px solid var(--ak)}
+#arena .gm>p{margin:8px 0 14px;font-size:14px;color:#b9c7ea}
+#arena .gm-g{grid-template-columns:1fr;gap:8px}
+#arena .gm .gm-p{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 10px;text-align:left;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.05);opacity:1}
+#arena .gm-p:enabled{border-color:var(--ak)}
+#arena .gm-p span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-size:22px;background:rgba(255,255,255,.09)}
+#arena .gm-p small{padding:4px 10px;border-radius:99px;font-weight:800;background:rgba(255,255,255,.1)}
+#arena .gm-p:enabled small{background:var(--ak);color:#07112b}
+#arena .gm-h{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 10px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.2);color:#fff}
+#arena .gm-h::before{content:"Harga 3 paket";font:600 13px var(--f-ui);color:#b9c7ea}
+#arena .gm button[id$="Beli"]{max-width:none;min-height:50px;border:0;background:var(--ak);color:#07112b;font-weight:800}
+#arena .gm button[id$="Beli"]:disabled{background:rgba(255,255,255,.1);color:#cfd9f5;opacity:1}
+#arena .gm #gmCoba{max-width:none;background:none;border:1px solid rgba(255,255,255,.3);color:#fff}
+#arena .gm-kode{max-width:none;text-align:center;font-size:13px;color:#b9c7ea}
+#arena{--ak:#5cc8ff}#arena[data-t="gamestwk"]{--ak:#ff8a80}#arena[data-t="gamestkp"]{--ak:#5fe0a0}
+#arena .ar-f{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:0;padding:12px 14px;font-size:12.5px;color:#9fb4e8;background:rgba(0,0,0,.25)}
+</style>
 <meta name="theme-color" content="#07153a">
 </head>
 <body>
@@ -2456,6 +2486,7 @@ try{LOGO=L;pasangLogo()}catch(e){}
   const buka=ke=>{
     d.close();
     if(document.body.dataset.v!=="home")show("home");
+    if(window.pilihGames)pilihGames(ke);
     const el=[ke,"harga","gasbox"].map($s).find(x=>x&&x.getBoundingClientRect().height>0);
     if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
   };
@@ -2703,6 +2734,30 @@ function bukaBayar(nama,harga,catatan){
   });
   new MutationObserver(cek).observe($g("akun"),{childList:true});
   cek();
+})();
+</script>
+<script>
+/* Arena Games SKD: satu panel, tiga tab */
+(function(){
+  const daftar=[["games","TIU"],["gamestwk","TWK"],["gamestkp","TKP"]],el=id=>document.getElementById(id),awal=el("gamestwk");
+  if(!awal||!el("games")||!el("gamestkp"))return;
+  const a=document.createElement("div");a.id="arena";
+  a.innerHTML='<div class="ar-h"><img class="ar-logo" alt="KamuJadiAsn, Bimbel CPNS dan Seleksi ASN" width="640" height="396"><h2>Arena Games SKD</h2><p>Pilih materi, jawab satu per satu, pelajari pembahasannya.</p></div><div class="ar-t" role="tablist"></div>';
+  awal.before(a);
+  const asal=document.querySelector("img[data-logo]");if(asal)a.querySelector(".ar-logo").src=asal.src;
+  const tab=a.querySelector(".ar-t");
+  window.pilihGames=id=>{
+    if(!daftar.some(x=>x[0]===id))return;
+    a.dataset.t=id;
+    daftar.forEach(([k])=>el(k).hidden=k!==id);
+    [...tab.children].forEach(b=>b.setAttribute("aria-selected",b.dataset.k===id));
+  };
+  daftar.forEach(([id,n])=>{
+    const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.dataset.k=id;b.textContent=n;b.onclick=()=>pilihGames(id);tab.append(b);a.append(el(id));
+  });
+  a.insertAdjacentHTML("beforeend",'<p class="ar-f"><span>✓ Tanpa batas waktu</span><span>✓ Pembahasan langsung</span><span>✓ Mode layar penuh</span></p>');
+  pilihGames("games");
+  document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-go]");if(x)pilihGames(x.dataset.go)},true);
 })();
 </script>
 </body>
