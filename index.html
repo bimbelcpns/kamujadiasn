@@ -894,7 +894,7 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 .gm-k{display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-radius:14px;background:rgba(255,255,255,.12)}
 .gm-k span{font-size:30px}
 .gm-h{margin:14px 0 8px;font:800 30px var(--f-disp);color:#ffcf4d}
-.gm #gtPakai{background:#fff;color:#10204a}
+.gm #gkPakai,.gm #gtPakai{background:#fff;color:#10204a}
 .gm #gmCoba{display:block;margin:10px auto 0;background:#ffb81f;border-color:#ffb81f;color:#07153a;font-weight:800}
 .gm .gm-p{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff}
 .gm-p span{font-size:30px}
@@ -949,6 +949,7 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
       <a href="#serba" data-go="serba" class="mb-s8" hidden>🔥 Serba 8 Ribu</a>
       <a href="#games" data-go="games">🎮 Games TIU 1</a>
       <a href="#gamestwk" data-go="gamestwk">🎮 Games TWK 1</a>
+      <a href="#gamestkp" data-go="gamestkp">🎮 Games TKP 1</a>
       <a href="#daftar" data-go="daftar">Latihan Soal</a>
       <a href="#kontak" data-go="kontak">Kontak</a>
     </div>
@@ -1016,6 +1017,15 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
     <div class="gm-h">Rp8.000</div>
     <button type="button" id="gtBeli" disabled>Segera dibuka</button>
     <div class="gm-kode" id="gtKotak"><label for="gtKode">Sudah punya kode?</label><input id="gtKode" autocomplete="off" autocapitalize="characters" placeholder="TWK-XXXXXXXXXX"><button type="button" id="gtPakai">Buka dengan kode</button><p id="gtPesan" role="status"></p></div>
+  </div>
+  <div id="gamestkp" class="gm">
+    <div class="gm-j">🎮 Games Soal SKD</div>
+    <h3>Games TKP 1</h3>
+    <p>3 paket TKP, 45 soal per paket. Target skor 166 dari 225.</p>
+    <div class="gm-g"><button type="button" class="gm-p" data-gp="TKP 1" disabled><span aria-hidden="true">🤝</span><b>TKP 1</b><small>🔒 45 soal</small></button><button type="button" class="gm-p" data-gp="TKP 2" disabled><span aria-hidden="true">💬</span><b>TKP 2</b><small>Segera</small></button><button type="button" class="gm-p" data-gp="TKP 3" disabled><span aria-hidden="true">🌟</span><b>TKP 3</b><small>Segera</small></button></div>
+    <div class="gm-h">Rp8.000</div>
+    <button type="button" id="gkBeli" disabled>Segera dibuka</button>
+    <div class="gm-kode" id="gkKotak"><label for="gkKode">Sudah punya kode?</label><input id="gkKode" autocomplete="off" autocapitalize="characters" placeholder="TKP-XXXXXXXXXX"><button type="button" id="gkPakai">Buka dengan kode</button><p id="gkPesan" role="status"></p></div>
   </div>
   <div id="games" class="gm">
     <div class="gm-j">🎮 Games Soal SKD</div>
@@ -2567,12 +2577,13 @@ function bukaBayar(nama,harga,catatan){
     Promise.resolve(pastikanToken()).then(()=>api("rpc/"+f,{method:"POST",body:JSON.stringify(isi||{})})),
     new Promise((_,x)=>{t=setTimeout(()=>x(new Error("koneksi terlalu lambat.")),15000)})
   ]).finally(()=>clearTimeout(t))};
-  let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false,punyaT=false,siapT=false;
+  let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false,punyaT=false,siapT=false,punyaK=false,siapK=false,tkp=false;
+  const TKP_JUAL=false; /* ubah ke true kalau soal TKP sudah layak dijual */
   const simpanProgres=()=>{if(simpanKe)try{localStorage.setItem(simpanKe,JSON.stringify([no,benar]))}catch(e){}};
   const kosongkan=()=>{$g("gqSoal").textContent="";$g("gqOpsi").replaceChildren();$g("gqBahas").innerHTML="";$g("gqLanjut").hidden=true};
   const lanjut=(teks,fn)=>{const b=$g("gqLanjut");b.textContent=teks;b.onclick=fn;b.hidden=false};
   const gagal=(e,ulang)=>{$g("gqBahas").textContent="Gagal memuat: "+((e&&e.message)||"periksa koneksi internet.");lanjut("Coba lagi",ulang)};
-  const progres=()=>{$g("gqSkor").textContent="⭐ "+benar*2;$g("gqBar").style.width=(total?Math.min(no,total)/total*100:0)+"%"};
+  const progres=()=>{$g("gqSkor").textContent="⭐ "+(tkp?benar:benar*2);$g("gqBar").style.width=(total?Math.min(no,total)/total*100:0)+"%"};
   /* mode fokus */
   let aktif=false,keluarHal=0,bertanya=false;
   const lain=on=>[...document.body.children].forEach(e=>{if(e!==d&&e.tagName!=="SCRIPT")e.inert=on});
@@ -2603,7 +2614,7 @@ function bukaBayar(nama,harga,catatan){
   async function tampil(){
     const ini=++sesi;kosongkan();d.scrollTop=0;
     if(total&&no>=total){
-      progres();$g("gqNo").textContent="Selesai 🎉";$g("gqSoal").textContent="Jawaban benar: "+benar+" dari "+total;
+      progres();$g("gqNo").textContent="Selesai 🎉";$g("gqSoal").textContent=tkp?"Skor TKP kamu: "+benar+" dari "+total*5+"\n"+(benar>=166?"✅ Memenuhi Syarat":"❌ Tidak Memenuhi Syarat (target 166)"):"Jawaban benar: "+benar+" dari "+total;
       lanjut("Ulangi dari awal",()=>{no=0;benar=0;simpanProgres();tampil()});return;
     }
     $g("gqNo").textContent="Memuat…";
@@ -2629,16 +2640,18 @@ function bukaBayar(nama,harga,catatan){
     if(ini!==sesi)return;
     const k=urut.indexOf(h.k);
     tb[k].className="benar";
-    if(i===k)benar++;else tb[i].className="salah";
+    const poin=h.p?h.p[urut[i]]:null;
+    if(poin!==null){benar+=poin;if(i!==k)tb[i].className="salah"}
+    else if(i===k)benar++;else tb[i].className="salah";
     const x=$g("gqBahas");
     x.innerHTML="<b></b><p></p><div>⚡ <b>Trik cepat:</b> <span></span></div>";
-    x.querySelector("b").textContent=i===k?"✅ Benar!":"❌ Belum tepat. Jawaban: "+"ABCDE"[k];
+    x.querySelector("b").textContent=poin!==null?"Poin kamu: "+poin+" dari 5. Poin tertinggi: "+"ABCDE"[k]:i===k?"✅ Benar!":"❌ Belum tepat. Jawaban: "+"ABCDE"[k];
     x.querySelector("p").textContent=h.b;x.querySelector("span").textContent=h.c;
     no++;simpanProgres();progres();
     lanjut(no<total?"Soal berikutnya ›":"Lihat hasil",tampil);
   }
   const buka=(src,kunci)=>{
-    sumber=src;simpanKe=kunci;no=0;benar=0;total=0;
+    sumber=src;simpanKe=kunci;tkp=kunci.includes("_TKP");no=0;benar=0;total=0;
     try{const v=JSON.parse(localStorage.getItem(kunci));if(v){no=v[0];benar=v[1]}}catch(e){}
     masuk();progres();tampil();
   };
@@ -2652,12 +2665,12 @@ function bukaBayar(nama,harga,catatan){
   $g("gmCoba").onclick=()=>buka({ambil:async n=>({t:CONTOH[n].t,o:CONTOH[n].o,total:CONTOH.length}),jawab:async n=>CONTOH[n]},"");
   document.querySelectorAll(".gm-p").forEach(b=>b.onclick=()=>{
     const paket=b.dataset.gp;
-    catatDasbor("mulai","Games "+(paket.startsWith("TWK")?paket:"TIU "+paket));
+    catatDasbor("mulai","Games "+(/^T[WK]/.test(paket)?paket:"TIU "+paket));
     buka({ambil:n=>rpc("games_ambil",{p_paket:paket,p_no:n+1}),jawab:(n,i)=>rpc("games_jawab",{p_paket:paket,p_no:n+1,p_pilih:i})},"kja_gm_"+(S&&S.email)+"_"+paket);
   });
   const gambar=()=>{
-    document.querySelectorAll(".gm-p").forEach(b=>{const ok=b.dataset.gp.startsWith("TWK")?punyaT:punya;b.disabled=!ok;b.querySelector("small").textContent=ok?"▶ Main":"🔒 50 soal"});
-    [["gm",punya,siap],["gt",punyaT,siapT]].forEach(([id,p,sp])=>{
+    document.querySelectorAll(".gm-p").forEach(b=>{const g=b.dataset.gp,ok=g.startsWith("TKP")?punyaK&&g==="TKP 1":g.startsWith("TWK")?punyaT:punya;b.disabled=!ok;b.querySelector("small").textContent=ok?"▶ Main":g.startsWith("TKP")?(g==="TKP 1"?"🔒 45 soal":"Segera"):"🔒 50 soal"});
+    [["gm",punya,siap],["gt",punyaT,siapT],["gk",punyaK,siapK&&TKP_JUAL]].forEach(([id,p,sp])=>{
       $g(id+"Kotak").hidden=p;
       const t=$g(id+"Beli");t.disabled=!sp||p;t.textContent=p?"✅ Akses aktif":sp?"Beli dengan QRIS":"Segera dibuka";
     });
@@ -2665,11 +2678,11 @@ function bukaBayar(nama,harga,catatan){
   let cekKe=0;
   async function cek(){
     const ini=++cekKe;
-    try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap;punyaT=!!(S&&r.punya_twk);siapT=!!r.siap_twk}
-    catch(e){if(ini!==cekKe)return;punya=false;siap=false;punyaT=false;siapT=false}
+    try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap;punyaT=!!(S&&r.punya_twk);siapT=!!r.siap_twk;punyaK=!!(S&&r.punya_tkp);siapK=!!r.siap_tkp}
+    catch(e){if(ini!==cekKe)return;punya=false;siap=false;punyaT=false;siapT=false;punyaK=false;siapK=false}
     gambar();
   }
-  [["gm","Games TIU 1",()=>punya,()=>siap],["gt","Games TWK 1",()=>punyaT,()=>siapT]].forEach(([id,nama,sudah,ada])=>{
+  [["gm","Games TIU 1",()=>punya,()=>siap],["gt","Games TWK 1",()=>punyaT,()=>siapT],["gk","Games TKP 1",()=>punyaK,()=>siapK&&TKP_JUAL]].forEach(([id,nama,sudah,ada])=>{
     $g(id+"Beli").onclick=async()=>{
       catatDasbor("beli",nama);
       if(!S){akun("Masuk atau daftar akun gratis dulu, lalu beli "+nama+".");scrollTo(0,0);return}
