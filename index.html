@@ -960,6 +960,32 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 #arena{--ak:#5cc8ff}#arena[data-t="gamestwk"]{--ak:#ff8a80}#arena[data-t="gamestkp"]{--ak:#5fe0a0}
 #arena .ar-f{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:0;padding:12px 14px;font-size:12.5px;color:#9fb4e8;background:rgba(0,0,0,.25)}
 </style>
+<style>/* Tahun Baru 2027 */
+#tb27{position:relative;overflow:hidden;margin:0 0 14px;padding:26px 16px 22px;border-radius:26px;text-align:center;color:#fff;border:2px solid #ffcf4d;background:radial-gradient(circle at 50% 0,#3b2480,#0a1233 70%);box-shadow:0 0 30px -8px rgba(255,207,77,.6)}
+#tb27[hidden]{display:none}
+#tb27 small{position:relative;font-weight:700;letter-spacing:.08em;color:#cdd8ff}
+#tb27 h2{position:relative;margin:8px 0 6px;font:800 26px/1.2 var(--f-disp);color:#fff}
+#tb27 h2 b{display:block;font-size:64px;line-height:1.1;color:#ffcf4d;text-shadow:0 0 22px rgba(255,190,50,.75)}
+#tb27 p{position:relative;margin:0;font-size:15px}
+#tb27h{position:relative;display:flex;justify-content:center;gap:8px;margin-top:14px}
+#tb27h:empty{display:none}
+#tb27h span{min-width:72px;padding:8px;border-radius:14px;background:rgba(255,255,255,.12);font-size:12px}
+#tb27h b{display:block;font-size:24px;color:#ffcf4d}
+#tb27 i{position:absolute;width:6px;height:6px;border-radius:50%;color:#ffcf4d;box-shadow:0 -34px,0 34px,34px 0,-34px 0,24px 24px,-24px -24px,24px -24px,-24px 24px;opacity:0;animation:tb27k 3s ease-out infinite}
+#tb27 i:nth-of-type(1){left:14%;top:22%}
+#tb27 i:nth-of-type(2){left:84%;top:26%;color:#ff7ab6;animation-delay:.8s}
+#tb27 i:nth-of-type(3){left:12%;top:74%;color:#5cc8ff;animation-delay:1.6s}
+#tb27 i:nth-of-type(4){left:86%;top:72%;color:#5fe0a0;animation-delay:2.2s}
+@keyframes tb27k{0%{opacity:0;transform:scale(.1)}20%{opacity:1}75%,100%{opacity:0;transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){#tb27 i{animation:none;opacity:.5}}
+</style>
+<style>/* nuansa tahun baru untuk menu lain (ikut hilang bersama spanduk) */
+.ny27 nav{border-bottom:2px solid #ffcf4d;box-shadow:0 4px 18px -6px rgba(255,207,77,.7)}
+.ny27 #arena,.ny27 .gas2,.ny27 .ev,.ny27 .s8-ban,.ny27 #papangas,.ny27 #papan,.ny27 #papanaktif{border:2px solid #ffcf4d;box-shadow:0 0 24px -8px rgba(255,207,77,.75)}
+.ny27 #arena::before,.ny27 .gas2::after,.ny27 .ev::before,.ny27 .s8-ban::before,.ny27 #harga:not(:empty)::before,.ny27 #papangas::before,.ny27 #papan::before,.ny27 #papanaktif::before{content:"🎆 Spesial Tahun Baru 2027 🎆";display:block;margin:0 0 10px;padding:7px 10px;border-radius:99px;text-align:center;font:800 12.5px var(--f-ui);color:#211300;background:linear-gradient(90deg,#ffe59a,#ffb81f,#ffe59a)}
+.ny27 #arena::before{margin:0;border-radius:0}
+.ny27 #papangas:empty,.ny27 #papan:empty,.ny27 #papanaktif:empty{display:none}
+</style>
 <meta name="theme-color" content="#07153a">
 </head>
 <body>
@@ -1000,6 +1026,13 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
     </div>
   </div></div>
 <div id="heroHome" hidden><div class="topbar"><div id="akun"></div></div>
+  <div id="tb27" hidden>
+    <i></i><i></i><i></i><i></i>
+    <small>KamuJadiAsn mengucapkan</small>
+    <h2>Happy New Year <b>2027</b></h2>
+    <p id="tb27p">Tahun baru, semangat baru. Saatnya jadi ASN! 🎉</p>
+    <div id="tb27h" aria-hidden="true"></div>
+  </div>
   <div class="hero">
     <span data-wm></span>
     <div class="hrow">
@@ -2761,6 +2794,25 @@ function bukaBayar(nama,harga,catatan){
   a.insertAdjacentHTML("beforeend",'<p class="ar-f"><span>✓ Tanpa batas waktu</span><span>✓ Pembahasan langsung</span><span>✓ Mode layar penuh</span></p>');
   pilihGames("games");
   document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-go]");if(x)pilihGames(x.dataset.go)},true);
+})();
+</script>
+<script>
+/* ucapan tahun baru: hilang otomatis mulai 2 Januari 2027 */
+(function(){
+  const el=document.getElementById("tb27");
+  if(!el||Date.now()>=new Date(2027,0,2).getTime())return;
+  el.hidden=false;document.body.classList.add("ny27");
+  const selesai=()=>{if(Date.now()>=new Date(2027,0,2).getTime()){el.hidden=true;document.body.classList.remove("ny27")}};
+  setTimeout(selesai,new Date(2027,0,2).getTime()-Date.now()+500);
+  document.addEventListener("visibilitychange",selesai);
+  const jam=document.getElementById("tb27h"),tujuan=new Date(2027,0,1).getTime();
+  let t=0;
+  const hitung=()=>{
+    const d=Math.max(0,Math.floor((tujuan-Date.now())/1000));
+    if(!d){jam.textContent="";clearInterval(t);return}
+    jam.innerHTML=[[Math.floor(d/3600),"jam"],[Math.floor(d/60)%60,"menit"],[d%60,"detik"]].map(x=>"<span><b>"+String(x[0]).padStart(2,"0")+"</b>"+x[1]+"</span>").join("");
+  };
+  t=setInterval(hitung,1000);hitung();
 })();
 </script>
 </body>
