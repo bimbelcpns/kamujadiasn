@@ -894,6 +894,7 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 .gm-k{display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-radius:14px;background:rgba(255,255,255,.12)}
 .gm-k span{font-size:30px}
 .gm-h{margin:14px 0 8px;font:800 30px var(--f-disp);color:#ffcf4d}
+.gm #gtPakai{background:#fff;color:#10204a}
 .gm #gmCoba{display:block;margin:10px auto 0;background:#ffb81f;border-color:#ffb81f;color:#07153a;font-weight:800}
 .gm .gm-p{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff}
 .gm-p span{font-size:30px}
@@ -946,7 +947,8 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
       <a href="#papanaktif" data-go="papanaktif">Paling Aktif</a>
       <a href="#harga" data-go="harga">Paket Belajar</a>
       <a href="#serba" data-go="serba" class="mb-s8" hidden>🔥 Serba 8 Ribu</a>
-      <a href="#games" data-go="games">🎮 Games Soal SKD</a>
+      <a href="#games" data-go="games">🎮 Games TIU 1</a>
+      <a href="#gamestwk" data-go="gamestwk">🎮 Games TWK 1</a>
       <a href="#daftar" data-go="daftar">Latihan Soal</a>
       <a href="#kontak" data-go="kontak">Kontak</a>
     </div>
@@ -1006,6 +1008,15 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
   <div data-berita></div>
   <div id="kodebox"></div>
   <div id="harga"></div>
+  <div id="gamestwk" class="gm">
+    <div class="gm-j">🎮 Games Soal SKD</div>
+    <h3>Games TWK 1</h3>
+    <p>Sekali beli, sudah termasuk 3 paket soal TWK.</p>
+    <div class="gm-g"><button type="button" class="gm-p" data-gp="TWK 1" disabled><span aria-hidden="true">🇮🇩</span><b>TWK 1</b><small>🔒 50 soal</small></button><button type="button" class="gm-p" data-gp="TWK 2" disabled><span aria-hidden="true">🏛️</span><b>TWK 2</b><small>🔒 50 soal</small></button><button type="button" class="gm-p" data-gp="TWK 3" disabled><span aria-hidden="true">📜</span><b>TWK 3</b><small>🔒 50 soal</small></button></div>
+    <div class="gm-h">Rp8.000</div>
+    <button type="button" id="gtBeli" disabled>Segera dibuka</button>
+    <div class="gm-kode" id="gtKotak"><label for="gtKode">Sudah punya kode?</label><input id="gtKode" autocomplete="off" autocapitalize="characters" placeholder="TWK-XXXXXXXXXX"><button type="button" id="gtPakai">Buka dengan kode</button><p id="gtPesan" role="status"></p></div>
+  </div>
   <div id="games" class="gm">
     <div class="gm-j">🎮 Games Soal SKD</div>
     <h3>Games TIU 1</h3>
@@ -2555,7 +2566,7 @@ function bukaBayar(nama,harga,catatan){
     Promise.resolve(pastikanToken()).then(()=>api("rpc/"+f,{method:"POST",body:JSON.stringify(isi||{})})),
     new Promise((_,x)=>{t=setTimeout(()=>x(new Error("koneksi terlalu lambat.")),15000)})
   ]).finally(()=>clearTimeout(t))};
-  let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false;
+  let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false,punyaT=false,siapT=false;
   const simpanProgres=()=>{if(simpanKe)try{localStorage.setItem(simpanKe,JSON.stringify([no,benar]))}catch(e){}};
   const kosongkan=()=>{$g("gqSoal").textContent="";$g("gqOpsi").replaceChildren();$g("gqBahas").innerHTML="";$g("gqLanjut").hidden=true};
   const lanjut=(teks,fn)=>{const b=$g("gqLanjut");b.textContent=teks;b.onclick=fn;b.hidden=false};
@@ -2640,38 +2651,40 @@ function bukaBayar(nama,harga,catatan){
   $g("gmCoba").onclick=()=>buka({ambil:async n=>({t:CONTOH[n].t,o:CONTOH[n].o,total:CONTOH.length}),jawab:async n=>CONTOH[n]},"");
   document.querySelectorAll(".gm-p").forEach(b=>b.onclick=()=>{
     const paket=b.dataset.gp;
-    catatDasbor("mulai","Games TIU "+paket);
+    catatDasbor("mulai","Games "+(paket.startsWith("TWK")?paket:"TIU "+paket));
     buka({ambil:n=>rpc("games_ambil",{p_paket:paket,p_no:n+1}),jawab:(n,i)=>rpc("games_jawab",{p_paket:paket,p_no:n+1,p_pilih:i})},"kja_gm_"+(S&&S.email)+"_"+paket);
   });
   const gambar=()=>{
-    document.querySelectorAll(".gm-p").forEach(b=>{b.disabled=!punya;b.querySelector("small").textContent=punya?"▶ Main":"🔒 50 soal"});
-    const t=$g("gmBeli");
-    t.disabled=!siap||punya;
-    $g("gmKotak").hidden=punya;
-    t.textContent=punya?"✅ Akses aktif":siap?"Beli dengan QRIS":"Segera dibuka";
+    document.querySelectorAll(".gm-p").forEach(b=>{const ok=b.dataset.gp.startsWith("TWK")?punyaT:punya;b.disabled=!ok;b.querySelector("small").textContent=ok?"▶ Main":"🔒 50 soal"});
+    [["gm",punya,siap],["gt",punyaT,siapT]].forEach(([id,p,sp])=>{
+      $g(id+"Kotak").hidden=p;
+      const t=$g(id+"Beli");t.disabled=!sp||p;t.textContent=p?"✅ Akses aktif":sp?"Beli dengan QRIS":"Segera dibuka";
+    });
   };
   let cekKe=0;
   async function cek(){
     const ini=++cekKe;
-    try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap}
-    catch(e){if(ini!==cekKe)return;punya=false;siap=false}
+    try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap;punyaT=!!(S&&r.punya_twk);siapT=!!r.siap_twk}
+    catch(e){if(ini!==cekKe)return;punya=false;siap=false;punyaT=false;siapT=false}
     gambar();
   }
-  $g("gmBeli").onclick=async()=>{
-    catatDasbor("beli","Games TIU 1");
-    if(!S){akun("Masuk atau daftar akun gratis dulu, lalu beli Games TIU 1.");scrollTo(0,0);return}
-    await cek();
-    if(!punya&&siap)bukaBayar("Games TIU 1 (3 paket)","Rp8.000","Setelah pembayaran diperiksa, admin mengirim kode Games TIU 1. Masukkan di kotak kode pada menu Games.");
-  };
-  $g("gmPakai").onclick=async()=>{
-    const kode=$g("gmKode").value.trim(),pesan=$g("gmPesan"),b=$g("gmPakai");
-    if(!S){akun("Masuk atau daftar akun gratis dulu, lalu masukkan kode Games TIU 1.");scrollTo(0,0);return}
-    if(!kode){pesan.textContent="Tulis kodenya dulu.";return}
-    b.disabled=true;pesan.textContent="Memeriksa…";
-    try{await rpc("games_tukar",{p_kode:kode});pesan.textContent="";$g("gmKode").value="";await cek()}
-    catch(e){pesan.textContent=(e&&e.message)||"Gagal. Coba lagi."}
-    b.disabled=false;
-  };
+  [["gm","Games TIU 1",()=>punya,()=>siap],["gt","Games TWK 1",()=>punyaT,()=>siapT]].forEach(([id,nama,sudah,ada])=>{
+    $g(id+"Beli").onclick=async()=>{
+      catatDasbor("beli",nama);
+      if(!S){akun("Masuk atau daftar akun gratis dulu, lalu beli "+nama+".");scrollTo(0,0);return}
+      await cek();
+      if(!sudah()&&ada())bukaBayar(nama+" (3 paket)","Rp8.000","Setelah pembayaran diperiksa, admin mengirim kode "+nama+". Masukkan di kotak kode pada menu games tersebut.");
+    };
+    $g(id+"Pakai").onclick=async()=>{
+      const isian=$g(id+"Kode"),pesan=$g(id+"Pesan"),b=$g(id+"Pakai"),kode=isian.value.trim();
+      if(!S){akun("Masuk atau daftar akun gratis dulu, lalu masukkan kode "+nama+".");scrollTo(0,0);return}
+      if(!kode){pesan.textContent="Tulis kodenya dulu.";return}
+      b.disabled=true;pesan.textContent="Memeriksa…";
+      try{await rpc("games_tukar",{p_kode:kode});pesan.textContent="";isian.value="";await cek()}
+      catch(e){pesan.textContent=/salah atau sudah/.test(e&&e.message)?"Kode salah atau sudah dipakai.":"Gagal. Coba lagi."}
+      b.disabled=false;
+    };
+  });
   new MutationObserver(cek).observe($g("akun"),{childList:true});
   cek();
 })();
