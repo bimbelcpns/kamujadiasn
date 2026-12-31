@@ -986,6 +986,18 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
 .ny27 #arena::before{margin:0;border-radius:0}
 .ny27 #papangas:empty,.ny27 #papan:empty,.ny27 #papanaktif:empty{display:none}
 </style>
+<style>/* promo bundle */
+#bundel{margin:22px 0;padding:20px 16px;border-radius:18px;text-align:center;color:#211300;background:linear-gradient(135deg,#ffe59a,#ffb81f)}
+#bundel .bd-l{font:800 11.5px var(--f-ui);letter-spacing:.1em}
+#bundel h3{margin:6px 0 2px;font:800 18px/1.3 var(--f-disp);color:#211300}
+#bundel p{margin:0;font-size:14px}
+#bundel .bd-h{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:8px 0}
+#bundel .bd-h b{font:800 34px var(--f-disp)}
+#bundel button{width:100%;min-height:48px;border:0;border-radius:99px;background:#07153a;color:#fff;font-weight:800}
+#bundel button:disabled{opacity:.6}
+#bundel summary{margin-top:10px;font-size:13.5px;font-weight:700;cursor:pointer}
+#bundel input{width:100%;min-height:46px;margin:8px 0;border:0;border-radius:99px;text-align:center;font-size:16px;background:#fff;color:#10204a}
+</style>
 <meta name="theme-color" content="#07153a">
 </head>
 <body>
@@ -1003,6 +1015,7 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
       <a href="#papanaktif" data-go="papanaktif">Paling Aktif</a>
       <a href="#harga" data-go="harga">Paket Belajar</a>
       <a href="#serba" data-go="serba" class="mb-s8" hidden>🔥 Serba 8 Ribu</a>
+      <a href="#games" data-go="bundel">🎁 Promo Bundle 20rb</a>
       <a href="#games" data-go="games">🎮 Games TIU 1</a>
       <a href="#gamestwk" data-go="gamestwk">🎮 Games TWK 1</a>
       <a href="#gamestkp" data-go="gamestkp">🎮 Games TKP 1</a>
@@ -1072,6 +1085,14 @@ body:not([data-v="home"]):not([data-v="login"]) .menubar{display:none}
   <div data-berita></div>
   <div id="kodebox"></div>
   <div id="harga"></div>
+  <div id="bundel">
+    <span class="bd-l">🎆 PROMO AKHIR TAHUN</span>
+    <h3>Paket Bundle TIU + TWK + TKP</h3>
+    <p>Satu kali bayar, dapat semuanya:<br>✓ 3 paket TIU<br>✓ 3 paket TWK<br>✓ 3 paket TKP</p>
+    <div class="bd-h"><s>Rp24.000</s><b>Rp20.000</b></div>
+    <button type="button" id="bdBeli" disabled>Segera dibuka</button>
+    <details id="bdKotak"><summary>Sudah punya kode bundle?</summary><input id="bdKode" autocomplete="off" autocapitalize="characters" aria-label="Kode bundle" placeholder="BDL-XXXXXXXXXX"><button type="button" id="bdPakai">Buka semua paket</button><p id="bdPesan" role="status"></p></details>
+  </div>
   <div id="gamestwk" class="gm">
     <div class="gm-j">🎮 Games Soal SKD</div>
     <h3>Games TWK 1</h3>
@@ -2641,7 +2662,7 @@ function bukaBayar(nama,harga,catatan){
     Promise.resolve(pastikanToken()).then(()=>api("rpc/"+f,{method:"POST",body:JSON.stringify(isi||{})})),
     new Promise((_,x)=>{t=setTimeout(()=>x(new Error("koneksi terlalu lambat.")),15000)})
   ]).finally(()=>clearTimeout(t))};
-  let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false,punyaT=false,siapT=false,punyaK=false,siapK=false,tkp=false;
+  let sumber,no=0,total=0,benar=0,urut=[],simpanKe="",sesi=0,punya=false,siap=false,punyaT=false,siapT=false,punyaK=false,siapK=false,tkp=false,siapB=false;
   const TKP_JUAL=true;
   const simpanProgres=()=>{if(simpanKe)try{localStorage.setItem(simpanKe,JSON.stringify([no,benar]))}catch(e){}};
   const kosongkan=()=>{$g("gqSoal").textContent="";$g("gqOpsi").replaceChildren();$g("gqBahas").innerHTML="";$g("gqLanjut").hidden=true};
@@ -2734,31 +2755,31 @@ function bukaBayar(nama,harga,catatan){
   });
   const gambar=()=>{
     document.querySelectorAll(".gm-p").forEach(b=>{const g=b.dataset.gp,ok=g.startsWith("TKP")?punyaK:g.startsWith("TWK")?punyaT:punya;b.disabled=!ok;b.querySelector("small").textContent=ok?"▶ Main":g.startsWith("TKP")?"🔒 45 soal":"🔒 50 soal"});
-    [["gm",punya,siap],["gt",punyaT,siapT],["gk",punyaK,siapK&&TKP_JUAL]].forEach(([id,p,sp])=>{
+    [["gm",punya,siap],["gt",punyaT,siapT],["gk",punyaK,siapK&&TKP_JUAL],["bd",punya&&punyaT&&punyaK,siapB]].forEach(([id,p,sp])=>{
       $g(id+"Kotak").hidden=p;
-      const t=$g(id+"Beli");t.disabled=!sp||p;t.textContent=p?"✅ Akses aktif":sp?"Beli dengan QRIS":"Segera dibuka";
+      const t=$g(id+"Beli");t.disabled=!sp||p;t.textContent=p?"✅ Akses aktif":sp?(id==="bd"?"Ambil promo bundle":"Beli dengan QRIS"):"Segera dibuka";
     });
   };
   let cekKe=0,ulangKe=0,jadwalCek=0;
   async function cek(){
     const ini=++cekKe;
-    try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap;punyaT=!!(S&&r.punya_twk);siapT=!!r.siap_twk;punyaK=!!(S&&r.punya_tkp);siapK=!!r.siap_tkp}
+    try{const r=await rpc("games_status");if(ini!==cekKe)return;punya=!!(S&&r.punya);siap=!!r.siap;punyaT=!!(S&&r.punya_twk);siapT=!!r.siap_twk;punyaK=!!(S&&r.punya_tkp);siapK=!!r.siap_tkp;siapB=!!r.siap_bundle}
     catch(e){if(ini!==cekKe)return;if(!S){punya=punyaT=punyaK=false}gambar();clearTimeout(jadwalCek);if(ulangKe<5)jadwalCek=setTimeout(cek,2000*++ulangKe);return}
     ulangKe=0;
     gambar();
   }
-  [["gm","Games TIU 1",()=>punya,()=>siap],["gt","Games TWK 1",()=>punyaT,()=>siapT],["gk","Games TKP 1",()=>punyaK,()=>siapK&&TKP_JUAL]].forEach(([id,nama,sudah,ada])=>{
+  [["gm","Games TIU 1",()=>punya,()=>siap],["gt","Games TWK 1",()=>punyaT,()=>siapT],["gk","Games TKP 1",()=>punyaK,()=>siapK&&TKP_JUAL],["bd","Bundle Games",()=>punya&&punyaT&&punyaK,()=>siapB]].forEach(([id,nama,sudah,ada])=>{
     $g(id+"Beli").onclick=async()=>{
       catatDasbor("beli",nama);
       if(!S){akun("Masuk atau daftar akun gratis dulu, lalu beli "+nama+".");scrollTo(0,0);return}
       await cek();
-      if(!sudah()&&ada())bukaBayar(nama+" (3 paket)","Rp8.000","Setelah pembayaran diperiksa, admin mengirim kode "+nama+". Masukkan di kotak kode pada menu games tersebut.");
+      if(!sudah()&&ada())bukaBayar(id==="bd"?"Bundle Games TIU + TWK + TKP (9 paket)":nama+" (3 paket)",id==="bd"?"Rp20.000":"Rp8.000","Setelah pembayaran diperiksa, admin mengirim kode "+nama+". Masukkan di kotak kode pada menu games tersebut.");
     };
     $g(id+"Pakai").onclick=async()=>{
       const isian=$g(id+"Kode"),pesan=$g(id+"Pesan"),b=$g(id+"Pakai"),kode=isian.value.trim();
       if(!S){akun("Masuk atau daftar akun gratis dulu, lalu masukkan kode "+nama+".");scrollTo(0,0);return}
       if(!kode){pesan.textContent="Tulis kodenya dulu.";return}
-      const awalan={gm:"TIU-",gt:"TWK-",gk:"TKP-"}[id];
+      const awalan={gm:"TIU-",gt:"TWK-",gk:"TKP-",bd:"BDL-"}[id];
       if(!kode.toUpperCase().startsWith(awalan)){pesan.textContent="Kode untuk "+nama+" harus diawali "+awalan;return}
       b.disabled=true;pesan.textContent="Memeriksa…";
       try{await rpc("games_tukar",{p_kode:kode});pesan.textContent="";isian.value="";await cek()}
